@@ -208,7 +208,7 @@ export const CONTACTS = [
   {
     role: 'Event Coordinator',
     group: 'student',
-    name: 'Amritha Varshini M',
+    name: 'Amirtha Varshini M',
     initials: 'AV',
     phone: '+91 79040 75346',
     tel: '+917904075346',
@@ -217,7 +217,7 @@ export const CONTACTS = [
   {
     role: 'Event Coordinator',
     group: 'student',
-    name: 'Mohitra Rupali',
+    name: 'Mohithira Rupali S',
     initials: 'MR',
     phone: '+91 84387 67107',
     tel: '+918438767107',
