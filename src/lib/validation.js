@@ -73,6 +73,7 @@ export function validate(form) {
   if (!/^[6-9]\d{9}$/.test(cleanPhone(form.phone))) errors.phone = 'Enter a 10-digit Indian mobile number.'
   if (!DEPARTMENTS.includes(form.department)) errors.department = 'Choose your department.'
   if (!YEARS.includes(form.year)) errors.year = 'Choose your year.'
+  if (!form.transactionId.trim()) errors.transactionId = 'Enter your payment transaction ID / UTR reference.'
 
   const category = CATEGORIES.find((c) => c.id === form.category)
   if (!category) {
