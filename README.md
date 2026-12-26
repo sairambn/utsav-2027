@@ -41,7 +41,15 @@ npx vite build --mode single
 ## Edit Content
 Update `src/data/event.js` when venue, reporting times, registration deadline, fee details, or coordinator contact info are confirmed.
 
-## Deploy
-Use a host that runs Node.js 22.13+ with persistent disk storage. Set `DB_PATH` to a persistent path, set a strong `ADMIN_PASSWORD`, and serve over HTTPS.
+## Deploy (Vercel + Dual Google Sheets Backup)
+For live registrations on Vercel without managing a persistent SQLite host, this repo includes a dual-write Google Apps Script backend in `server/google-apps-script.js` wired to:
+- **Primary (`UTSAV Reponses`):** `1GpriTmqshjMBJxPairvp5gSUsBkIca1Q-BP6YkMRhkc`
+- **Safety Backup (`UTSAV Backup`):** `1JJOJWiWzGuzNZjePpGMABkDkbgDW6Xk18ykP6Gek-d4`
 
-For static-only hosting (Netlify, GitHub Pages), deploy `server/google-apps-script.js` as a Google Sheets Web App (updated for all 6 UTSAV 2027 categories and `entryType`) and set `VITE_REGISTRATION_ENDPOINT` to its URL before building.
+Steps to activate:
+1. Open **UTSAV Reponses** → **Extensions → Apps Script**, paste `server/google-apps-script.js`, and save.
+2. Run `setupSheets` once to authorize access and initialize styled headers on both sheets.
+3. Click **Deploy → New deployment → Web app** (**Execute as:** Me, **Who has access:** Anyone) and copy the `/exec` URL.
+4. Set `VITE_REGISTRATION_ENDPOINT` to that `/exec` URL in **Vercel → Project Settings → Environment Variables** and redeploy production.
+
+The script mirrors every registration identically to **UTSAV Backup**, logs `Backup Status`, prevents duplicate `(Register No, Category)` entries, exposes a `doGet()` health endpoint, and includes a `syncPrimaryToBackup()` utility to backfill any missed rows.
