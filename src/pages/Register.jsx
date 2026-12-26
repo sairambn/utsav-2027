@@ -328,7 +328,7 @@ export default function Register() {
         </div>
         <div className={`step-pill${step3Done ? ' done' : step2Done ? ' active' : ''}`}>
           <span>{step3Done ? '✓' : '3'}</span>
-          <strong>Payment</strong>
+          <strong>Payment (optional)</strong>
         </div>
         <div className={`step-pill${step4Done ? ' done' : (step2Done ? ' active' : '')}`}>
           <span>{step4Done ? '✓' : '4'}</span>
@@ -514,13 +514,16 @@ export default function Register() {
           </div>
 
           <div className="wide">
-            <Field id="transactionId" label="Transaction ID / UTR Reference (optional, if paid)">
+            <Field id="transactionId" label="Payment Reference (UTR / Transaction ID)">
               <input
                 {...bind('transactionId')}
                 maxLength={60}
-                placeholder="Enter UPI / NEFT / bank transaction reference"
+                placeholder="e.g. UPI transaction ID or bank UTR number"
                 style={{ textTransform: 'uppercase' }}
               />
+              <p className="meta" style={{ margin: '0.45rem 0 0', lineHeight: 1.55 }}>
+                Optional — enter this only if you have already completed the payment. You can leave it blank if you have not paid yet.
+              </p>
             </Field>
           </div>
 
