@@ -55,6 +55,15 @@ function adaptForCategory(prev, categoryId) {
   return { ...prev, category: categoryId, entryType: nextType, members: nextMembers }
 }
 
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = () => reject(new Error('Could not read the payment screenshot. Please choose it again.'))
+    reader.readAsDataURL(file)
+  })
+}
+
 function hasAnyInput(form) {
   return Boolean(
     form.name || form.registerNo || form.email || form.phone ||
@@ -77,6 +86,7 @@ export default function Register() {
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState({ type: 'idle', message: '' })
   const [receipt, setReceipt] = useState(null)
+  const [paymentProof, setPaymentProof] = useState(null)
   const [confirmClear, setConfirmClear] = useState(false)
   const { copy, copied } = useClipboard(2000)
   const { showToast } = useToast()
@@ -122,7 +132,7 @@ export default function Register() {
   const filledMembers = form.members.filter((m) => m.trim().length >= 2)
   const membersSatisfied = !showMembers || (isPair ? filledMembers.length === 1 : filledMembers.length >= minOtherMembers)
   const step2Done = Boolean(category && membersSatisfied)
-  const step3Done = Boolean(form.transactionId.trim())
+  const step3Done = Boolean(form.transactionId.trim() && paymentProof)
   const step4Done = Boolean(form.consent)
   const totalSlots = showMembers ? 9 : 8
   const filledSlots =
@@ -172,6 +182,7 @@ export default function Register() {
   const clearDraft = () => {
     storage.clear()
     setForm(emptyForm())
+    setPaymentProof(null)
     setErrors({})
     setConfirmClear(false)
     setStatus({ type: 'idle', message: '' })
@@ -196,6 +207,7 @@ export default function Register() {
     e.preventDefault()
     const candidate = { ...form, entryType }
     const found = validate(candidate)
+    if (!paymentProof) found.paymentProof = 'Upload your payment screenshot to continue.'
     setErrors(found)
     const first = Object.keys(found)[0]
     if (first) {
@@ -216,7 +228,12 @@ export default function Register() {
 
     setStatus({ type: 'sending', message: 'Submitting your registration…' })
     try {
-      const res = await submitRegistration(cleaned)
+      const paymentProofData = await fileToDataUrl(paymentProof)
+      const res = await submitRegistration(cleaned, ENDPOINT, fetch, {
+        name: paymentProof.name,
+        type: paymentProof.type,
+        dataUrl: paymentProofData,
+      })
       storage.clear()
       setReceipt({
         id: res.id || '',
@@ -226,6 +243,7 @@ export default function Register() {
         submittedAt: new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }),
       })
       setForm(emptyForm())
+      setPaymentProof(null)
       setStatus({ type: 'done', message: 'Registration received successfully.' })
     } catch (err) {
       setStatus({
@@ -524,6 +542,41 @@ export default function Register() {
               <p className="meta" style={{ margin: '0.45rem 0 0', lineHeight: 1.55 }}>
                 Required — enter your UPI transaction ID or bank UTR number after completing the payment.
               </p>
+            </Field>
+          </div>
+
+          <div className="wide">
+            <Field id="paymentProof" label="Upload Payment Screenshot" required error={errors.paymentProof}>
+              <input
+                id="paymentProof"
+                name="paymentProof"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                required
+                aria-invalid={Boolean(errors.paymentProof)}
+                aria-describedby={errors.paymentProof ? 'paymentProof-error' : 'payment-proof-help'}
+                onChange={(e) => {
+                  const file = e.target.files?.[0] || null
+                  if (file && !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+                    e.target.value = ''
+                    setPaymentProof(null)
+                    setErrors((old) => ({ ...old, paymentProof: 'Choose a JPG, PNG, or WEBP image.' }))
+                    return
+                  }
+                  if (file && file.size > 5 * 1024 * 1024) {
+                    e.target.value = ''
+                    setPaymentProof(null)
+                    setErrors((old) => ({ ...old, paymentProof: 'Image must be 5 MB or smaller.' }))
+                    return
+                  }
+                  setPaymentProof(file)
+                  setErrors((old) => ({ ...old, paymentProof: undefined }))
+                }}
+              />
+              <p id="payment-proof-help" className="meta" style={{ margin: '0.45rem 0 0', lineHeight: 1.55 }}>
+                Required — upload a clear screenshot of your successful payment. Accepted: JPG, PNG, WEBP · Maximum 5 MB.
+              </p>
+              {paymentProof && <p className="meta" style={{ margin: '0.45rem 0 0' }}>Selected: {paymentProof.name}</p>}
             </Field>
           </div>
 
