@@ -52,7 +52,7 @@ export default function Home() {
           <Link to="/poster" className="poster-frame poster-link" aria-label="View and download the official UTSAV 2027 poster">
             <img
               src={poster}
-              alt="Official UTSAV 2027 Ramp Walk poster with crisp JEC, Educity, and SAC logos and registration QR code"
+              alt="Official UTSAV 2027 Ramp Walk poster"
               width="960"
               height="1732"
               loading="lazy"
@@ -68,10 +68,7 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-            <p className="form-only-note" style={{ marginTop: '1.5rem' }}>
-              All entries and payment details are accepted exclusively through the official Google Form.
-            </p>
-            <div className="actions no-print">
+            <div className="actions no-print" style={{ marginTop: '1.5rem' }}>
               <RegisterLink className="btn">Register on Google Form</RegisterLink>
               <a className="btn ghost" href={OFFICIAL_POSTER_HD} download="UTSAV-2027-Official-Poster.jpg">
                 Download Poster

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { REGISTER_URL, EVENT } from '../data/event.js'
 
 const ymd = (date) => date.toISOString().slice(0, 10).replaceAll('-', '')
@@ -20,10 +21,6 @@ function calendarFile() {
 
 /** Crisp action ribbon immediately beneath the Hero walk. */
 export default function QuickActions() {
-  const share = () => {
-    const text = `*${EVENT.officialName} — ${EVENT.type}*\n${EVENT.tagline}\n${EVENT.dateLabel} · ${EVENT.college}\n${EVENT.feeLabel}\n\nRegister & pay via official Google Form:\n${EVENT.siteUrl}`
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer')
-  }
   return (
     <div className="quick-band">
       <div className="quick">
@@ -33,7 +30,7 @@ export default function QuickActions() {
         </p>
         <div>
           <a className="btn ghost small" href={calendarFile()} download="utsav-2027.ics">Add to calendar</a>
-          <button type="button" className="btn ghost small" onClick={share}>Share on WhatsApp</button>
+          <Link className="btn ghost small" to="/categories">Fees &amp; Rules</Link>
         </div>
       </div>
     </div>
