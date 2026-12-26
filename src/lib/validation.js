@@ -1,5 +1,5 @@
 // Shared by the browser and the server, so both enforce the same rules.
-import { CATEGORIES, DEPARTMENTS, YEARS, EVENT } from '../data/event.js'
+import { CATEGORIES, DEPARTMENTS, FEES, YEARS, EVENT } from '../data/event.js'
 
 export const emptyForm = () => ({
   name: '',
@@ -38,6 +38,32 @@ export function effectiveEntryType(category, requested) {
   return requested === 'team' ? 'team' : 'individual'
 }
 
+/** Calculates exact registration fee based on category, entryType, and total participant count. */
+export function calculateFee(category, entryType, participantCount = 1) {
+  if (!category) return null
+  if (category.mode === 'individual') {
+    return { amount: FEES.solo, label: 'Solo Ramp Walk', formula: '1 participant' }
+  }
+  if (category.mode === 'pair') {
+    return { amount: FEES.couple, label: 'Couple Ramp Walk', formula: 'One pair (2 participants)' }
+  }
+  if (entryType === 'team') {
+    const count = Math.max(category.teamMin || FEES.groupMin, Math.min(category.max || FEES.groupMax, participantCount))
+    return {
+      amount: count * FEES.groupPerHead,
+      label: `Group Ramp Walk (${count} participants)`,
+      formula: `${count} × ₹${FEES.groupPerHead} per head`,
+    }
+  }
+  return { amount: FEES.solo, label: 'Solo Ramp Walk', formula: '1 participant' }
+}
+
+/** Format Indian rupee amount cleanly, e.g. ₹1,400 */
+export function formatINR(amount) {
+  if (typeof amount !== 'number' || Number.isNaN(amount)) return ''
+  return `₹${amount.toLocaleString('en-IN')}`
+}
+
 /** Returns { field: message }. An empty object means the form is valid. */
 export function validate(form) {
   const errors = {}
@@ -57,7 +83,7 @@ export function validate(form) {
     const size = names.length + 1 // team leader included
 
     if (category.mode === 'individual') {
-      if (names.length > 0) errors.members = 'This category is for individual participation only.'
+      if (names.length > 0) errors.members = 'This category is for solo participation only.'
     } else if (category.mode === 'pair') {
       if (size !== 2) {
         errors.members = 'Best Traditional Couple requires exactly one pair (you and 1 partner).'
@@ -65,12 +91,13 @@ export function validate(form) {
         errors.members = 'Enter your partner’s full name.'
       }
     } else if (entryType === 'individual') {
-      if (names.length > 0) errors.members = 'Switch to Team entry to add team members.'
+      if (names.length > 0) errors.members = 'Switch to Group entry to add team members.'
     } else {
-      if (size < 2 || size > category.max) {
-        errors.members = `Team entries need 2–${category.max} participants, including you.`
+      const teamMin = category.teamMin || FEES.groupMin
+      if (size < teamMin || size > category.max) {
+        errors.members = `Group entries need ${teamMin}–${category.max} participants, including you (₹${FEES.groupPerHead} per head).`
       } else if (names.some((n) => n.length < 2)) {
-        errors.members = 'Enter a name for every team member, or remove the empty row.'
+        errors.members = 'Enter a name for every group member, or remove the extra row.'
       }
     }
   }

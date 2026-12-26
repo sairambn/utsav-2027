@@ -12,7 +12,7 @@ import {
   MarqueeTicker,
   ShimmerEmbers,
 } from '../components/Ornament.jsx'
-import { EVENT, CATEGORIES, WHY_PARTICIPATE } from '../data/event.js'
+import { EVENT, CATEGORIES, FEES, WHY_PARTICIPATE } from '../data/event.js'
 import title from '../assets/title.webp'
 import runway from '../assets/runway.jpg'
 import temple from '../assets/temple.webp'
@@ -22,6 +22,7 @@ import poster from '../assets/poster.jpg'
 const MARQUEE_ITEMS = [
   'UTSAV 2027',
   '29 January 2027',
+  'Solo ₹350 · Couple ₹700 · Group (7–9) ₹200/head',
   'Grace in Every Stride',
   'Six Flagship Competitions',
   'Tradition, Talent & Togetherness',
@@ -31,9 +32,9 @@ const MARQUEE_ITEMS = [
 
 const QUICK_MODES = [
   ['all', 'All (6)'],
-  ['individual', 'Solo / Individual'],
-  ['pair', 'Couple / Pair'],
-  ['both', 'Team Friendly'],
+  ['individual', 'Solo · ₹350'],
+  ['pair', 'Couple · ₹700'],
+  ['both', 'Group (7–9) · ₹200/head'],
 ]
 
 export default function Home() {
@@ -118,6 +119,23 @@ export default function Home() {
         intro="Six official categories celebrating traditional attire, creative ethnic fashion, pair coordination, and regional culture."
       >
         <Draft />
+        <div className="fee-banner-grid">
+          <div className="fee-pill-card">
+            <span className="fee-pill-label">Solo Ramp Walk</span>
+            <strong>₹{FEES.solo}</strong>
+            <span className="meta">1 participant</span>
+          </div>
+          <div className="fee-pill-card featured">
+            <span className="fee-pill-label">Couple Ramp Walk</span>
+            <strong>₹{FEES.couple}</strong>
+            <span className="meta">One pair (2 participants)</span>
+          </div>
+          <div className="fee-pill-card">
+            <span className="fee-pill-label">Group Ramp Walk</span>
+            <strong>₹{FEES.groupPerHead}<span>/head</span></strong>
+            <span className="meta">{FEES.groupMin}–{FEES.groupMax} participants (₹1,400–₹1,800)</span>
+          </div>
+        </div>
         <div className="filter-bar no-print" role="group" aria-label="Find your category">
           {QUICK_MODES.map(([key, label]) => (
             <button

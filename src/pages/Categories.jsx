@@ -10,15 +10,16 @@ import { useToast } from '../context/ToastContext.jsx'
 import {
   CATEGORIES,
   COORDINATOR_GUIDE,
+  FEES,
   JUDGING_FOCUS,
   RULES,
 } from '../data/event.js'
 
 const FILTERS = [
   ['all', 'All Categories (6)'],
-  ['individual', 'Individual Only'],
-  ['pair', 'One Pair'],
-  ['both', 'Individual or Team'],
+  ['individual', 'Solo Only'],
+  ['pair', 'Couple (2)'],
+  ['both', 'Solo or Group (7–9)'],
 ]
 
 export default function Categories() {
@@ -44,6 +45,23 @@ export default function Categories() {
         intro="Official UTSAV 2027 competition guidelines issued by the Student Affairs Council (SAC), Jeppiaar Engineering College."
       >
         <Draft />
+        <div className="fee-banner-grid">
+          <div className="fee-pill-card">
+            <span className="fee-pill-label">Solo Ramp Walk</span>
+            <strong>₹{FEES.solo}</strong>
+            <span className="meta">1 participant</span>
+          </div>
+          <div className="fee-pill-card featured">
+            <span className="fee-pill-label">Couple Ramp Walk</span>
+            <strong>₹{FEES.couple}</strong>
+            <span className="meta">One pair (2 participants)</span>
+          </div>
+          <div className="fee-pill-card">
+            <span className="fee-pill-label">Group Ramp Walk</span>
+            <strong>₹{FEES.groupPerHead}<span>/head</span></strong>
+            <span className="meta">{FEES.groupMin}–{FEES.groupMax} participants (₹1,400–₹1,800)</span>
+          </div>
+        </div>
         <div className="filter-bar no-print" role="group" aria-label="Filter categories by participation type">
           {FILTERS.map(([key, label]) => (
             <button

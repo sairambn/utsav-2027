@@ -5,11 +5,13 @@ import PaymentDetailsCard from '../components/PaymentDetailsCard.jsx'
 import { CategoryIcon, CornerFiligree, LotusMark } from '../components/Ornament.jsx'
 import { useClipboard } from '../hooks/useClipboard.js'
 import { useToast } from '../context/ToastContext.jsx'
-import { CATEGORIES, DEPARTMENTS, EVENT, YEARS, categoryModeLabel } from '../data/event.js'
+import { CATEGORIES, DEPARTMENTS, EVENT, FEES, YEARS, categoryModeLabel } from '../data/event.js'
 import {
   ENDPOINT,
+  calculateFee,
   effectiveEntryType,
   emptyForm,
+  formatINR,
   isClosed,
   normalize,
   storage,
@@ -40,10 +42,16 @@ function adaptForCategory(prev, categoryId) {
     const partner = prev.members[0] || ''
     return { ...prev, category: categoryId, entryType: 'team', members: [partner] }
   }
+  const minOthers = (cat.teamMin || FEES.groupMin) - 1 // 6 others => 7 total
+  const maxOthers = cat.max - 1                        // 8 others => 9 total
   const nextType = prev.entryType === 'team' ? 'team' : 'individual'
-  const nextMembers = nextType === 'team'
-    ? (prev.members.length > 0 ? prev.members.slice(0, cat.max - 1) : [''])
-    : []
+  let nextMembers = []
+  if (nextType === 'team') {
+    const kept = prev.members.slice(0, maxOthers)
+    nextMembers = kept.length >= minOthers
+      ? kept
+      : [...kept, ...Array(minOthers - kept.length).fill('')]
+  }
   return { ...prev, category: categoryId, entryType: nextType, members: nextMembers }
 }
 
@@ -105,11 +113,14 @@ export default function Register() {
   const isPair = category?.mode === 'pair'
   const isIndividualOnly = category?.mode === 'individual'
   const showMembers = Boolean(category && (isPair || (category.mode === 'both' && entryType === 'team')))
+  const minOtherMembers = isPair ? 1 : (category?.teamMin || FEES.groupMin) - 1
+  const participantTotal = showMembers ? 1 + form.members.length : 1
+  const liveFee = calculateFee(category, entryType, participantTotal)
 
   // Team-aware live 4-step completion tracking
   const step1Done = Boolean(form.name.trim() && form.registerNo.trim() && form.department && form.year && form.phone.trim() && form.email.trim())
   const filledMembers = form.members.filter((m) => m.trim().length >= 2)
-  const membersSatisfied = !showMembers || (isPair ? filledMembers.length === 1 : filledMembers.length >= 1)
+  const membersSatisfied = !showMembers || (isPair ? filledMembers.length === 1 : filledMembers.length >= minOtherMembers)
   const step2Done = Boolean(category && membersSatisfied)
   const step3Done = Boolean(form.transactionId.trim())
   const step4Done = Boolean(form.consent)
@@ -138,11 +149,15 @@ export default function Register() {
 
   const onEntryTypeChange = (nextType) => {
     if (isIndividualOnly || isPair) return
-    setForm((f) => ({
-      ...f,
-      entryType: nextType,
-      members: nextType === 'team' ? (f.members.length > 0 ? f.members : ['']) : [],
-    }))
+    const minOthers = (category?.teamMin || FEES.groupMin) - 1
+    setForm((f) => {
+      if (nextType !== 'team') return { ...f, entryType: 'individual', members: [] }
+      const kept = f.members.slice(0, (category?.max || FEES.groupMax) - 1)
+      const members = kept.length >= minOthers
+        ? kept
+        : [...kept, ...Array(minOthers - kept.length).fill('')]
+      return { ...f, entryType: 'team', members }
+    })
     setErrors((e) => ({ ...e, members: undefined }))
   }
 
@@ -207,6 +222,7 @@ export default function Register() {
         id: res.id || '',
         ...cleaned,
         categoryTitle: category?.title || cleaned.category,
+        fee: calculateFee(category, cleaned.entryType, 1 + cleaned.members.length),
         submittedAt: new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }),
       })
       setForm(emptyForm())
@@ -253,7 +269,10 @@ export default function Register() {
             <div><dt>Department &amp; Year</dt><dd>{receipt.department} · Year {receipt.year}</dd></div>
             <div><dt>Mobile Number</dt><dd>{receipt.phone}</dd></div>
             <div><dt>Email</dt><dd>{receipt.email}</dd></div>
-            <div><dt>Entry Type</dt><dd>{receipt.entryType === 'team' ? `Team (${1 + receipt.members.length} participants)` : 'Individual'}</dd></div>
+            <div><dt>Entry Type</dt><dd>{receipt.entryType === 'team' ? `${receipt.members.length === 1 ? 'Couple' : 'Group'} (${1 + receipt.members.length} participants)` : 'Solo (1 participant)'}</dd></div>
+            {receipt.fee && (
+              <div><dt>Registration Fee</dt><dd>{formatINR(receipt.fee.amount)} ({receipt.fee.formula})</dd></div>
+            )}
             {receipt.members.length > 0 && (
               <div style={{ gridColumn: '1 / -1' }}>
                 <dt>Team Members / Partner</dt>
@@ -423,7 +442,7 @@ export default function Register() {
                     disabled={isPair}
                     onChange={() => onEntryTypeChange('individual')}
                   />
-                  Individual Participation
+                  Individual / Solo (₹{FEES.solo})
                 </label>
                 <label className={`seg-option${entryType === 'team' ? ' active' : ''}${isIndividualOnly ? ' disabled' : ''}`}>
                   <input
@@ -434,7 +453,7 @@ export default function Register() {
                     disabled={isIndividualOnly}
                     onChange={() => onEntryTypeChange('team')}
                   />
-                  {isPair ? 'One Pair (2 Participants)' : 'Team Participation'}
+                  {isPair ? `Couple (2) · ₹${FEES.couple}` : `Group (${FEES.groupMin}–${FEES.groupMax}) · ₹${FEES.groupPerHead}/head`}
                 </label>
               </div>
             </div>
@@ -448,7 +467,9 @@ export default function Register() {
               aria-describedby={errors.members ? 'members-error' : undefined}
             >
               <legend>
-                {isPair ? 'Partner’s Name (excluding you)' : `Team Members’ Names (excluding you · max ${category.max - 1})`}
+                {isPair
+                  ? 'Partner’s Name (excluding you · Couple ₹700)'
+                  : `Group Members’ Names (excluding you · ${minOtherMembers}–${category.max - 1} more = ${category.teamMin || FEES.groupMin}–${category.max} total)`}
               </legend>
               {form.members.map((m, i) => (
                 <div className="member" key={i}>
@@ -461,7 +482,7 @@ export default function Register() {
                     placeholder={isPair ? 'Enter partner’s full name' : `Member ${i + 1} full name`}
                     onChange={(e) => set('members', form.members.map((x, j) => (j === i ? e.target.value : x)))}
                   />
-                  {!isPair && form.members.length > 1 && (
+                  {!isPair && form.members.length > minOtherMembers && (
                     <button
                       type="button"
                       className="btn ghost small"
@@ -479,7 +500,7 @@ export default function Register() {
                   className="btn ghost small"
                   onClick={() => set('members', [...form.members, ''])}
                 >
-                  + Add Team Member
+                  + Add Member (₹{FEES.groupPerHead} extra)
                 </button>
               )}
               {errors.members && <p className="error" id="members-error">{errors.members}</p>}
@@ -489,7 +510,7 @@ export default function Register() {
           <p className="form-section-title">3. Payment Details</p>
 
           <div className="wide">
-            <PaymentDetailsCard />
+            <PaymentDetailsCard fee={liveFee} />
           </div>
 
           <div className="wide">
@@ -585,6 +606,14 @@ export default function Register() {
               <dt>Event Date</dt>
               <dd>{EVENT.dateLabel}</dd>
             </div>
+            {liveFee && (
+              <div>
+                <dt>Estimated Fee</dt>
+                <dd style={{ color: 'var(--gold-bright)', fontSize: '1.15rem' }}>
+                  {formatINR(liveFee.amount)} <span className="meta" style={{ fontSize: '0.78rem', fontWeight: 400 }}>({liveFee.formula})</span>
+                </dd>
+              </div>
+            )}
           </dl>
 
           <div className="preview-meter">

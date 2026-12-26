@@ -1,6 +1,7 @@
 import { CornerFiligree } from './Ornament.jsx'
 import { useClipboard } from '../hooks/useClipboard.js'
-import { PAYMENT } from '../data/event.js'
+import { FEES, PAYMENT } from '../data/event.js'
+import { formatINR } from '../lib/validation.js'
 
 const ROWS = [
   { key: 'accountName', label: 'Account Name', value: PAYMENT.accountName, toast: 'Account name copied!' },
@@ -10,13 +11,30 @@ const ROWS = [
 
 const ALL_DETAILS = `Account Name: ${PAYMENT.accountName}\nAccount Number: ${PAYMENT.accountNumber}\nIFSC Code: ${PAYMENT.ifsc}`
 
-/** Official UTSAV 2027 bank account details card with Stripe-clean copy pills. */
-export default function PaymentDetailsCard() {
+/** Official UTSAV 2027 bank account details card with live calculated fee + copy pills. */
+export default function PaymentDetailsCard({ fee = null }) {
   const { copy } = useClipboard(2000)
 
   return (
     <div className="payment-card">
       <CornerFiligree />
+
+      {fee ? (
+        <div className="fee-summary-bar" aria-live="polite">
+          <div>
+            <span className="fee-summary-label">Amount Payable · {fee.label}</span>
+            <span className="fee-summary-formula">{fee.formula}</span>
+          </div>
+          <strong className="fee-summary-amount">{formatINR(fee.amount)}</strong>
+        </div>
+      ) : (
+        <div className="fee-tiers">
+          <div><span>Solo</span><strong>₹{FEES.solo}</strong></div>
+          <div><span>Couple (2)</span><strong>₹{FEES.couple}</strong></div>
+          <div><span>Group ({FEES.groupMin}–{FEES.groupMax})</span><strong>₹{FEES.groupPerHead}/head</strong></div>
+        </div>
+      )}
+
       <div className="payment-head">
         <div className="payment-warning" role="note">
           <span className="payment-warn-icon" aria-hidden="true">⚠</span>

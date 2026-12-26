@@ -19,13 +19,21 @@
 const PRIMARY_SHEET_ID = '1_9554lBJnhNP6UQ7JwAkOfESWLJaV2MIY24kQmKypQY'
 const BACKUP_SHEET_ID = '1rpignxHdpKOyFr4E_ob9Mz7Vss4z1L2TTVB1vGUyopE'
 
+const FEES = {
+  solo: 350,
+  couple: 700,
+  groupPerHead: 200,
+  groupMin: 7,
+  groupMax: 9,
+}
+
 const CATEGORIES = {
-  'mr-ms-utsav': { title: 'Mr. & Ms. UTSAV', mode: 'individual', max: 1 },
-  'traditional-ramp-walk': { title: 'Traditional Ramp Walk', mode: 'both', max: 10 },
-  'ethnic-fashion-show': { title: 'Ethnic Fashion Show', mode: 'both', max: 12 },
-  'best-traditional-couple': { title: 'Best Traditional Couple', mode: 'pair', max: 2 },
-  'cultural-costume': { title: 'Cultural Costume Competition', mode: 'both', max: 8 },
-  'regional-showcase': { title: 'Regional Traditional Showcase', mode: 'both', max: 12 },
+  'mr-ms-utsav': { title: 'Mr. & Ms. UTSAV', mode: 'individual', teamMin: 1, max: 1 },
+  'traditional-ramp-walk': { title: 'Traditional Ramp Walk', mode: 'both', teamMin: 7, max: 9 },
+  'ethnic-fashion-show': { title: 'Ethnic Fashion Show', mode: 'both', teamMin: 7, max: 9 },
+  'best-traditional-couple': { title: 'Best Traditional Couple', mode: 'pair', teamMin: 2, max: 2 },
+  'cultural-costume': { title: 'Cultural Costume Competition', mode: 'both', teamMin: 7, max: 9 },
+  'regional-showcase': { title: 'Regional Traditional Showcase', mode: 'both', teamMin: 7, max: 9 },
 }
 
 const HEADERS = [
@@ -156,8 +164,8 @@ function doPost(e) {
     if (cat.mode === 'pair' && totalParticipants !== 2) {
       return reply({ ok: false, error: 'Best Traditional Couple requires exactly one pair (you and 1 partner).' })
     }
-    if (cat.mode === 'both' && entryType === 'team' && (totalParticipants < 2 || totalParticipants > cat.max)) {
-      return reply({ ok: false, error: 'Team entries need 2–' + cat.max + ' participants, including you.' })
+    if (cat.mode === 'both' && entryType === 'team' && (totalParticipants < cat.teamMin || totalParticipants > cat.max)) {
+      return reply({ ok: false, error: 'Group entries need ' + cat.teamMin + '–' + cat.max + ' participants, including you (₹' + FEES.groupPerHead + ' per head).' })
     }
 
     const primary = getTargetSheet(PRIMARY_SHEET_ID)

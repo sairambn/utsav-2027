@@ -2248,6 +2248,90 @@ tbody tr:last-child td { border-bottom: none; }
   .contact-grid { grid-template-columns: 1fr; }
 }
 
+/* Official Fee Tier Cards & Live Payment Summary */
+.fee-banner-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0 auto 1.75rem;
+  max-width: 900px;
+}
+.fee-pill-card {
+  display: grid;
+  gap: 0.2rem;
+  text-align: center;
+  padding: 1.1rem 1rem;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, rgba(26, 19, 15, 0.94), rgba(11, 8, 9, 0.96));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+}
+.fee-pill-card.featured {
+  border-color: var(--line-strong);
+  background:
+    radial-gradient(ellipse at top, rgba(233, 185, 73, 0.16), transparent 65%),
+    linear-gradient(160deg, rgba(31, 21, 14, 0.96), rgba(12, 9, 9, 0.98));
+}
+.fee-pill-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+.fee-pill-card strong {
+  font: 700 1.85rem / 1.15 Cinzel, serif;
+  background: linear-gradient(180deg, #fff4d1, #e9b949);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.fee-pill-card strong span { font-size: 0.92rem; font-weight: 600; margin-left: 0.15rem; }
+.fee-summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.9rem;
+  border-radius: 12px;
+  border: 1px solid var(--gold);
+  background: linear-gradient(135deg, rgba(233, 185, 73, 0.18), rgba(233, 185, 73, 0.05));
+}
+.fee-summary-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+.fee-summary-formula { display: block; font-size: 0.84rem; color: var(--muted); }
+.fee-summary-amount {
+  font: 700 1.55rem / 1 Cinzel, serif;
+  color: var(--gold-bright);
+  white-space: nowrap;
+}
+.fee-tiers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+  text-align: center;
+}
+.fee-tiers div {
+  padding: 0.55rem 0.45rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(7, 6, 9, 0.7);
+}
+.fee-tiers span { display: block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--subtle); }
+.fee-tiers strong { display: block; font: 700 0.95rem Cinzel, serif; color: var(--gold-bright); margin-top: 0.1rem; }
+@media (max-width: 720px) {
+  .fee-banner-grid { grid-template-columns: 1fr; max-width: 360px; }
+  .fee-tiers { grid-template-columns: 1fr; }
+}
+
 /* Print Styles */
 @media print {
   :root {
@@ -2257,7 +2341,7 @@ tbody tr:last-child td { border-bottom: none; }
   }
   body { background: #fff !important; color: #111 !important; font-size: 11pt; }
   body::before, .hero-bg, .card-link, .link-btn, .header, .footer, .petals, .embers, .stage-beam, .marquee, .scroll-progress, .to-top, .no-print, .actions, .filter-bar, .toolbar, .skip, .filigree, .step-rail, .reg-preview, .nav-scrim, .toast, .sticky-cta { display: none !important; }
-  .title, .countdown strong, .kpi strong { background: none !important; -webkit-background-clip: initial !important; background-clip: initial !important; color: #111 !important; }
+  .title, .countdown strong, .kpi strong, .fee-pill-card strong { background: none !important; -webkit-background-clip: initial !important; background-clip: initial !important; color: #111 !important; }
   .section { padding: 0.8rem 0; max-width: 100%; }
   .card, .rules-list li, .coordinator-card, .timeline li, .table-wrap, .facts > div, .pass-ticket, .kpi {
     background: #fff !important;

@@ -20,7 +20,15 @@ export const EVENT = {
   registrationOpen: true,
   registrationDeadline: null, // ISO date; form closes automatically after this timestamp
   deadlineLabel: 'To be announced by SAC',
-  feeLabel: 'To be announced by SAC',
+  feeLabel: 'Solo ₹350 · Couple ₹700 · Group (7–9) ₹200/head',
+}
+
+export const FEES = {
+  solo: 350,
+  couple: 700,
+  groupPerHead: 200,
+  groupMin: 7,
+  groupMax: 9,
 }
 
 export const PAYMENT = {
@@ -33,7 +41,7 @@ export const PAYMENT = {
 // Official categories, guidelines and general rules are confirmed from the SAC PDF.
 export const IS_PROPOSED = false
 
-// mode: 'individual' (1 only), 'pair' (exact 2), 'both' (individual or team)
+// mode: 'individual' (1 only), 'pair' (exact 2), 'both' (solo 1 OR group of 7–9)
 export const CATEGORIES = [
   {
     id: 'mr-ms-utsav',
@@ -53,7 +61,8 @@ export const CATEGORIES = [
     focus: ['Traditional attire', 'Stage presence', 'Walking style'],
     mode: 'both',
     min: 1,
-    max: 10,
+    teamMin: 7,
+    max: 9,
   },
   {
     id: 'ethnic-fashion-show',
@@ -63,7 +72,8 @@ export const CATEGORIES = [
     focus: ['Creative ethnic outfits', 'Coordinated presentation', 'Styling'],
     mode: 'both',
     min: 1,
-    max: 12,
+    teamMin: 7,
+    max: 9,
   },
   {
     id: 'best-traditional-couple',
@@ -83,7 +93,8 @@ export const CATEGORIES = [
     focus: ['State or region authenticity', 'Costume craftsmanship', 'Cultural identity'],
     mode: 'both',
     min: 1,
-    max: 8,
+    teamMin: 7,
+    max: 9,
   },
   {
     id: 'regional-showcase',
@@ -93,7 +104,8 @@ export const CATEGORIES = [
     focus: ['Regional culture & customs', 'Traditional dance / portrayal', 'Storytelling'],
     mode: 'both',
     min: 1,
-    max: 12,
+    teamMin: 7,
+    max: 9,
   },
 ]
 
@@ -173,8 +185,8 @@ export const FAQS = [
     a: 'You can submit your entry through the Register page on this website and/or coordinate with your respective department coordinator. Deadlines and further instructions will be communicated by the SAC team.',
   },
   {
-    q: 'Can I participate individually or as a team?',
-    a: 'Mr. & Ms. UTSAV is strictly for individual participation, and Best Traditional Couple is for one pair (2 participants). The other four categories support both individual and team entries.',
+    q: 'Can I participate individually or as a group?',
+    a: 'Mr. & Ms. UTSAV is strictly solo (1 participant) and Best Traditional Couple is for one pair (2 participants). The other four categories allow either Solo (1) or Group (7–9 participants, including the team leader).',
   },
   {
     q: 'What costume rules apply?',
@@ -186,7 +198,7 @@ export const FAQS = [
   },
   {
     q: 'Is there a registration fee?',
-    a: 'Fee amounts and payment instructions will be communicated by the SAC team. Official bank account details are shown on the Register page with one-click copy buttons.',
+    a: 'Yes — Solo Ramp Walk is ₹350, Couple Ramp Walk is ₹700 per pair, and Group Ramp Walk (7–9 participants) is ₹200 per head (₹1,400–₹1,800). Official bank account details are shown on the Register page with one-click copy buttons.',
   },
   {
     q: 'How are winners decided?',
@@ -250,7 +262,14 @@ export const YEARS = ['I', 'II', 'III', 'IV']
 
 export function categoryModeLabel(category) {
   if (!category) return ''
-  if (category.mode === 'individual') return 'Individual'
-  if (category.mode === 'pair') return 'One Pair (2)'
-  return `Individual or Team (up to ${category.max})`
+  if (category.mode === 'individual') return 'Solo · ₹350'
+  if (category.mode === 'pair') return 'Couple (2) · ₹700'
+  return `Solo ₹350 / Group (${category.teamMin || 7}–${category.max}) ₹200/head`
+}
+
+export function categoryFeeSummary(category) {
+  if (!category) return ''
+  if (category.mode === 'individual') return '₹350'
+  if (category.mode === 'pair') return '₹700 / couple'
+  return '₹350 solo · ₹200/head group'
 }

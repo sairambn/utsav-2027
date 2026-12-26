@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { validate, normalize, cleanPhone, emptyForm, isClosed, submitRegistration } from './registration.js'
+import { validate, normalize, calculateFee, cleanPhone, emptyForm, isClosed, submitRegistration } from './registration.js'
+import { CATEGORIES } from '../data/event.js'
 
 const validSolo = {
   ...emptyForm(),
@@ -14,6 +15,7 @@ const validSolo = {
   consent: true,
 }
 
+const sixMembers = ['Member 1', 'Member 2', 'Member 3', 'Member 4', 'Member 5', 'Member 6']
 const reply = (status, body) => async () => ({ ok: status < 300, status, json: async () => body })
 
 describe('cleanPhone', () => {
@@ -21,6 +23,21 @@ describe('cleanPhone', () => {
     expect(cleanPhone('+91 98765-43210')).toBe('9876543210')
     expect(cleanPhone('09876543210')).toBe('9876543210')
     expect(cleanPhone('98765 43210')).toBe('9876543210')
+  })
+})
+
+describe('calculateFee', () => {
+  const solo = CATEGORIES.find((c) => c.id === 'mr-ms-utsav')
+  const couple = CATEGORIES.find((c) => c.id === 'best-traditional-couple')
+  const flex = CATEGORIES.find((c) => c.id === 'traditional-ramp-walk')
+
+  it('calculates solo, couple, and group (7–9) fees accurately', () => {
+    expect(calculateFee(solo, 'individual', 1).amount).toBe(350)
+    expect(calculateFee(couple, 'team', 2).amount).toBe(700)
+    expect(calculateFee(flex, 'individual', 1).amount).toBe(350)
+    expect(calculateFee(flex, 'team', 7).amount).toBe(1400)
+    expect(calculateFee(flex, 'team', 8).amount).toBe(1600)
+    expect(calculateFee(flex, 'team', 9).amount).toBe(1800)
   })
 })
 
@@ -47,12 +64,12 @@ describe('validate', () => {
     expect(validate({ ...validSolo, category: 'best-traditional-couple', entryType: 'team', members: ['Arjun R', 'Meera S'] })).toHaveProperty('members')
   })
 
-  it('supports both individual and team entries for flexible categories', () => {
+  it('enforces solo (1) or group (7–9) for flexible categories', () => {
     expect(validate({ ...validSolo, category: 'traditional-ramp-walk', entryType: 'individual', members: [] })).toEqual({})
-    expect(validate({ ...validSolo, category: 'ethnic-fashion-show', entryType: 'team', members: [] })).toHaveProperty('members')
-    expect(validate({ ...validSolo, category: 'ethnic-fashion-show', entryType: 'team', members: ['Aa', 'Bb', 'Cc'] })).toEqual({})
-    expect(validate({ ...validSolo, category: 'regional-showcase', entryType: 'team', members: ['A'] })).toHaveProperty('members')
-    expect(validate({ ...validSolo, category: 'cultural-costume', entryType: 'team', members: ['Ananya S'] })).toEqual({})
+    expect(validate({ ...validSolo, category: 'ethnic-fashion-show', entryType: 'team', members: ['Aa', 'Bb'] })).toHaveProperty('members')
+    expect(validate({ ...validSolo, category: 'ethnic-fashion-show', entryType: 'team', members: sixMembers })).toEqual({})
+    expect(validate({ ...validSolo, category: 'regional-showcase', entryType: 'team', members: [...sixMembers, 'Member 7', 'Member 8'] })).toEqual({})
+    expect(validate({ ...validSolo, category: 'cultural-costume', entryType: 'team', members: [...sixMembers, 'Member 7', 'Member 8', 'Member 9'] })).toHaveProperty('members')
   })
 })
 
