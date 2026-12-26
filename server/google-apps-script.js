@@ -172,11 +172,20 @@ function safeFileSlug(s) {
 }
 
 function savePaymentProof(proof, refId, regNo, name) {
-  if (!proof || typeof proof !== 'object' || !proof.dataBase64) return ''
-  const mime = String(proof.mimeType || '').toLowerCase()
+  if (!proof || typeof proof !== 'object') return ''
+  let mime = String(proof.mimeType || proof.type || '').toLowerCase()
+  let b64 = proof.dataBase64 ? String(proof.dataBase64) : ''
+  if (!b64 && typeof proof.dataUrl === 'string') {
+    const m = /^data:([^;]+);base64,(.+)$/.exec(proof.dataUrl)
+    if (m) {
+      mime = mime || m[1].toLowerCase()
+      b64 = m[2]
+    }
+  }
+  if (!b64) return ''
   const ext = ALLOWED_PROOF_TYPES[mime]
   if (!ext) throw new Error('Unsupported payment proof file type.')
-  const bytes = Utilities.base64Decode(String(proof.dataBase64))
+  const bytes = Utilities.base64Decode(b64)
   if (bytes.length > MAX_PROOF_BYTES) throw new Error('Payment proof exceeds 3 MB limit.')
   const fileName = refId + '_' + regNo + '_' + safeFileSlug(name) + '.' + ext
   const blob = Utilities.newBlob(bytes, mime, fileName)
