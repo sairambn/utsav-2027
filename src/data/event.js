@@ -23,6 +23,13 @@ export const EVENT = {
   feeLabel: 'To be announced by SAC',
 }
 
+export const PAYMENT = {
+  warning: 'Kindly check the payment details before proceeding to payment.',
+  accountName: 'JEPPIAAR ENGINEERING COLLEGE STUDENT AND STAFF DEVELOPMENT',
+  accountNumber: '6446067668',
+  ifsc: 'IDIB000J037',
+}
+
 // Official categories, guidelines and general rules are confirmed from the SAC PDF.
 export const IS_PROPOSED = false
 
@@ -179,7 +186,7 @@ export const FAQS = [
   },
   {
     q: 'Is there a registration fee?',
-    a: 'Fee details and final registration deadlines will be communicated by the SAC team.',
+    a: 'Fee amounts and payment instructions will be communicated by the SAC team. Official bank account details are shown on the Register page with one-click copy buttons.',
   },
   {
     q: 'How are winners decided?',

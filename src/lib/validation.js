@@ -11,6 +11,7 @@ export const emptyForm = () => ({
   category: '',
   entryType: 'individual',
   members: [],
+  transactionId: '',
   notes: '',
   consent: false,
 })
@@ -99,6 +100,7 @@ export function normalize(input) {
     category: categoryId,
     entryType,
     members: entryType === 'individual' ? rawMembers.filter(Boolean) : rawMembers,
+    transactionId: text(d.transactionId, 60).toUpperCase(),
     notes: multilineText(d.notes, 500),
     consent: d.consent === true,
   }

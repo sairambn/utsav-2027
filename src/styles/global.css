@@ -2037,6 +2037,75 @@ tbody tr:last-child td { border-bottom: none; }
   .toast { bottom: 5.6rem; max-width: calc(100vw - 2rem); }
 }
 
+/* Official Payment Details Card */
+.payment-card {
+  position: relative;
+  padding: 1.35rem;
+  border-radius: 16px;
+  border: 1px solid rgba(196, 48, 28, 0.42);
+  background:
+    radial-gradient(ellipse at top right, rgba(233, 185, 73, 0.08), transparent 60%),
+    linear-gradient(165deg, rgba(24, 15, 13, 0.96), rgba(9, 7, 8, 0.98));
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+.payment-card > :not(.filigree) { position: relative; z-index: 1; }
+.payment-warning {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.78rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 10px;
+  border: 1px solid rgba(196, 48, 28, 0.52);
+  background: rgba(196, 48, 28, 0.14);
+  color: var(--gold-bright);
+  font-family: Cinzel, serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  line-height: 1.45;
+}
+.payment-warn-icon { color: #ff8c76; font-size: 1rem; flex-shrink: 0; }
+.payment-rows { display: grid; gap: 0.75rem; }
+.payment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.05rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(7, 6, 9, 0.72);
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+}
+.payment-row:hover { border-color: var(--line-strong); background: rgba(16, 12, 10, 0.88); }
+.payment-row-info { display: grid; gap: 0.2rem; min-width: 0; }
+.payment-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--subtle);
+}
+.payment-value {
+  font: 700 0.98rem Cinzel, serif;
+  color: var(--gold-bright);
+  letter-spacing: 0.04em;
+  word-break: break-word;
+}
+.payment-value.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+}
+.payment-copy-btn { flex-shrink: 0; min-height: 40px; padding: 0.42rem 0.95rem; font-size: 0.82rem; }
+@media (max-width: 520px) {
+  .payment-row { flex-direction: column; align-items: stretch; }
+  .payment-copy-btn { width: 100%; }
+}
+
 /* Print Styles */
 @media print {
   :root {

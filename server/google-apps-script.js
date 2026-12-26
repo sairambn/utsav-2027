@@ -42,6 +42,7 @@ const HEADERS = [
   'Individual / Team',
   'Team Members',
   'Total Participants',
+  'Transaction ID / UTR',
   'Notes',
   'Backup Status',
 ]
@@ -121,6 +122,7 @@ function doPost(e) {
     const year = cleanText(d.year, 5)
     const categoryId = cleanText(d.category, 40)
     const cat = CATEGORIES[categoryId]
+    const transactionId = cleanText(d.transactionId, 60).toUpperCase()
     const notes = String(d.notes || '').trim().slice(0, 500)
     const members = Array.isArray(d.members)
       ? d.members.map(function (m) { return cleanText(m, 80) }).filter(Boolean)
@@ -181,6 +183,7 @@ function doPost(e) {
       entryLabel,
       members.join(', '),
       totalParticipants,
+      transactionId,
       notes,
     ].map(safe)
 

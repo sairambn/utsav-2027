@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Section from '../components/Section.jsx'
+import PaymentDetailsCard from '../components/PaymentDetailsCard.jsx'
 import { CategoryIcon, CornerFiligree, LotusMark } from '../components/Ornament.jsx'
 import { useClipboard } from '../hooks/useClipboard.js'
 import { useToast } from '../context/ToastContext.jsx'
@@ -252,6 +253,9 @@ export default function Register() {
                 <dd>{receipt.members.join(', ')}</dd>
               </div>
             )}
+            {receipt.transactionId && (
+              <div><dt>Transaction ID / UTR</dt><dd>{receipt.transactionId}</dd></div>
+            )}
             {receipt.notes && (
               <div style={{ gridColumn: '1 / -1' }}>
                 <dt>Theme / Music Notes</dt>
@@ -457,7 +461,24 @@ export default function Register() {
             </fieldset>
           )}
 
-          <p className="form-section-title">3. Notes &amp; Declaration</p>
+          <p className="form-section-title">3. Payment Details</p>
+
+          <div className="wide">
+            <PaymentDetailsCard />
+          </div>
+
+          <div className="wide">
+            <Field id="transactionId" label="Transaction ID / UTR Reference (optional, if paid)">
+              <input
+                {...bind('transactionId')}
+                maxLength={60}
+                placeholder="Enter UPI / NEFT / bank transaction reference"
+                style={{ textTransform: 'uppercase' }}
+              />
+            </Field>
+          </div>
+
+          <p className="form-section-title">4. Notes &amp; Declaration</p>
 
           <div className="wide">
             <Field id="notes" label="State / Region, Theme, or Music Notes (optional)">
