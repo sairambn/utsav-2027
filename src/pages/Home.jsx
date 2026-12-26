@@ -54,7 +54,7 @@ export default function Home() {
               src={poster}
               alt="Official UTSAV 2027 Ramp Walk poster with crisp JEC, Educity, and SAC logos and registration QR code"
               width="960"
-              height="1483"
+              height="1731"
               loading="lazy"
               decoding="async"
             />
