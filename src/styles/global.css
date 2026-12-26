@@ -366,7 +366,7 @@ h1.title { font-size: clamp(2.25rem, 5.2vw, 3.6rem); }
 .person-info { flex: 1; min-width: 0; }
 .person-info h2 { font-size: 1.25rem; margin: 0; }
 .person-info p { margin: 0; color: var(--muted); }
-.person-info a { font-weight: 600; }
+.person-info a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 .person-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
 .faq details { border-bottom: 1px solid #d9c8aa; }
@@ -499,8 +499,6 @@ main:has(> .page-transition > .band:last-child) + .footer::before { background-c
 @media (max-width: 640px) {
   .why, .journey, .fee-tiers { grid-template-columns: minmax(0, 1fr); }
   .person { flex-wrap: wrap; }
-  /* Give phone links a full thumb-sized tap target on touch screens. */
-  .person-info a { display: inline-flex; align-items: center; min-height: 44px; }
   .person-actions { width: 100%; }
   .person-actions .btn { flex: 1; }
 }
