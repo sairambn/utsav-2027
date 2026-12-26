@@ -15,7 +15,7 @@ export default function Register() {
           <span className="eyebrow-pill">{EVENT.dateLabel} · {EVENT.host}</span>
           <h2>Complete registration &amp; payment on Google Form</h2>
           <p>
-            Open to JEC and other college students currently pursuing a degree. Indian traditional
+            Only currently degree-pursuing students are eligible. Indian traditional
             attire is mandatory. Payment is accepted only via bank transfer inside the official form.
           </p>
           <div className="fee-tiers">

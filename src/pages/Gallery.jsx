@@ -42,7 +42,7 @@ export default function Gallery() {
             <span className="eyebrow-pill">{EVENT.officialName} · {EVENT.dateLabel}</span>
             <h2>{EVENT.officialName} {EVENT.type}</h2>
             <p>
-              {EVENT.feeLabel}. Open to JEC and other currently degree-pursuing college students.
+              {EVENT.feeLabel}. Only currently degree-pursuing students are eligible.
               Indian traditional attire is mandatory.
             </p>
             <p className="form-only-note">
