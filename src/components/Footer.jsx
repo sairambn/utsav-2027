@@ -37,6 +37,7 @@ export default function Footer() {
       </div>
       <div className="footer-bottom">
         <span>{EVENT.officialName} · {EVENT.dateLabel}</span>
+        <span>Under the guidance of Dr. A. Vidhya, M.E., Ph.D. · Head of the Department, AI &amp; ML</span>
         <span>Registration &amp; payment via official Google Form only</span>
       </div>
     </footer>
