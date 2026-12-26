@@ -11,6 +11,12 @@ import App from './App.jsx'
 import './styles/global.css'
 import './styles/depth.css'
 
+// Recover silently if a browser tab holds an older index.html during a new deploy
+window.addEventListener('vite:preloadError', (event) => {
+  event.preventDefault()
+  window.location.reload()
+})
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <HashRouter>
