@@ -52,16 +52,16 @@ const HEADERS = [
   'Total Participants',
   'Transaction ID / UTR',
   'Notes',
+  'Payment Screenshot URL',
   'Backup Status',
 ]
 
 function getTargetSheet(spreadsheetId) {
   const ss = SpreadsheetApp.openById(spreadsheetId)
   const sheet = ss.getSheets()[0]
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(HEADERS)
-    styleHeaderRow(sheet)
-  }
+  if (sheet.getLastRow() === 0) sheet.appendRow(HEADERS)
+  sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS])
+  styleHeaderRow(sheet)
   return sheet
 }
 
@@ -114,6 +114,32 @@ function nextRefId(sheet) {
   return 'U27-' + String(maxNum + 1).padStart(4, '0')
 }
 
+function savePaymentProof(proof, registerNo) {
+  if (!proof || typeof proof.dataUrl !== 'string') throw new Error('Upload your payment screenshot.')
+  const mime = String(proof.type || '').toLowerCase()
+  if (['image/jpeg', 'image/png', 'image/webp'].indexOf(mime) === -1) throw new Error('Payment screenshot must be JPG, PNG, or WEBP.')
+  const match = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(proof.dataUrl)
+  if (!match || match[1] !== mime) throw new Error('Invalid payment screenshot. Please upload the image again.')
+  const bytes = Utilities.base64Decode(match[2])
+  if (bytes.length > 5 * 1024 * 1024) throw new Error('Payment screenshot must be 5 MB or smaller.')
+  const props = PropertiesService.getScriptProperties()
+  let folderId = props.getProperty('UTSAV_PAYMENT_PROOF_FOLDER_ID')
+  let folder
+  if (folderId) {
+    try { folder = DriveApp.getFolderById(folderId) } catch (err) { folder = null }
+  }
+  if (!folder) {
+    folder = DriveApp.createFolder('UTSAV 2027 Payment Proofs')
+    props.setProperty('UTSAV_PAYMENT_PROOF_FOLDER_ID', folder.getId())
+  }
+  const safeReg = String(registerNo || 'UNKNOWN').replace(/[^A-Za-z0-9_-]/g, '')
+  const stamp = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyyMMdd-HHmmss')
+  const blob = Utilities.newBlob(bytes, mime, safeReg + '-' + stamp + '-payment-proof')
+  const file = folder.createFile(blob)
+  file.setDescription('UTSAV 2027 payment proof for register number ' + safeReg)
+  return file.getUrl()
+}
+
 function formatIST(date) {
   return Utilities.formatDate(date, 'Asia/Kolkata', 'dd MMM yyyy, hh:mm:ss a')
 }
@@ -137,6 +163,7 @@ function doPost(e) {
     const categoryId = cleanText(d.category, 40)
     const cat = CATEGORIES[categoryId]
     const transactionId = cleanText(d.transactionId, 60).toUpperCase()
+    const paymentProof = d.paymentProof
     const notes = String(d.notes || '').trim().slice(0, 500)
     const members = Array.isArray(d.members)
       ? d.members.map(function (m) { return cleanText(m, 80) }).filter(Boolean)
@@ -148,6 +175,8 @@ function doPost(e) {
     if (!/^[6-9]\d{9}$/.test(phone)) return reply({ ok: false, error: 'Enter a 10-digit Indian mobile number.' })
     if (!department || !year) return reply({ ok: false, error: 'Choose your department and year.' })
     if (!cat) return reply({ ok: false, error: 'Choose a valid competition category.' })
+    if (!transactionId) return reply({ ok: false, error: 'Enter your payment transaction ID / UTR reference.' })
+    if (!paymentProof || !paymentProof.dataUrl) return reply({ ok: false, error: 'Upload your payment screenshot to continue.' })
     if (d.consent !== true) return reply({ ok: false, error: 'Please accept the rules to continue.' })
 
     // Enforce category participation rules identically to the frontend
@@ -180,6 +209,7 @@ function doPost(e) {
       }
     }
 
+    const paymentProofUrl = savePaymentProof(paymentProof, regNo)
     const refId = nextRefId(primary)
     const timestamp = formatIST(new Date())
     const entryLabel = entryType === 'team' ? 'Team' : 'Individual'
@@ -199,6 +229,7 @@ function doPost(e) {
       totalParticipants,
       transactionId,
       notes,
+      paymentProofUrl,
     ].map(safe)
 
     // Mirror to Backup first so Primary can record the exact Backup Status in one atomic row append.
