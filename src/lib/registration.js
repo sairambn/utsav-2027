@@ -9,14 +9,14 @@ export const ENDPOINT =
   (typeof location !== 'undefined' && location.protocol.startsWith('http') ? '/api/registrations' : '')
 export const DRAFT_KEY = 'utsav2k27:draft'
 
-export async function submitRegistration(form, endpoint = ENDPOINT, fetcher = fetch) {
+export async function submitRegistration(form, endpoint = ENDPOINT, fetcher = fetch, paymentProof = null) {
   if (!endpoint) throw new Error('No registration server is configured.')
   const payload = normalize(form)
   const res = await fetcher(endpoint, {
     method: 'POST',
     // text/plain avoids a CORS preflight, which Google Apps Script cannot answer.
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ ...payload, event: EVENT.name, submittedAt: new Date().toISOString() }),
+    body: JSON.stringify({ ...payload, paymentProof, event: EVENT.name, submittedAt: new Date().toISOString() }),
   })
   const data = await res.json().catch(() => null)
   if (!res.ok) {
