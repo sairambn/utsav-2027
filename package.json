@@ -12,9 +12,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource/cinzel": "^6.0.0",
-    "@fontsource/cormorant-garamond": "^6.0.0",
-    "@fontsource/inter": "^6.0.0",
+    "@fontsource/eczar": "^6.0.0",
+    "@fontsource/mukta": "^6.0.0",
     "express": "^5.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

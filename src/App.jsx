@@ -2,7 +2,6 @@ import { Suspense, lazy, useEffect } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
-import Petals from './components/Petals.jsx'
 import StickyCTA from './components/StickyCTA.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import PageLoader from './components/PageLoader.jsx'
@@ -11,7 +10,7 @@ import { ToastProvider } from './context/ToastContext.jsx'
 import { useScrollThreshold } from './hooks/useScrollThreshold.js'
 import { EVENT } from './data/event.js'
 
-const Home = lazy(() => import('./pages/Home.jsx'))
+import Home from './pages/Home.jsx'
 const Categories = lazy(() => import('./pages/Categories.jsx'))
 const Schedule = lazy(() => import('./pages/Schedule.jsx'))
 const Register = lazy(() => import('./pages/Register.jsx'))
@@ -25,7 +24,7 @@ const PAGES = [
   ['/categories', Categories, 'Categories & Rules'],
   ['/schedule', Schedule, 'Schedule'],
   ['/register', Register, 'Register'],
-  ['/gallery', Gallery, 'Gallery'],
+  ['/gallery', Gallery, 'Posters & QR'],
   ['/contact', Contact, 'FAQ & Contact'],
   ['/admin', Admin, 'Organisers'],
 ]
@@ -38,6 +37,18 @@ export default function App() {
     window.scrollTo(0, 0)
     const page = PAGES.find(([path]) => path === pathname)
     document.title = `${EVENT.officialName} | ${page ? page[2] : 'Page not found'}`
+
+    let robots = document.querySelector('meta[name="robots"]')
+    if (pathname === '/admin') {
+      if (!robots) {
+        robots = document.createElement('meta')
+        robots.name = 'robots'
+        document.head.appendChild(robots)
+      }
+      robots.content = 'noindex, nofollow'
+    } else if (robots) {
+      robots.remove()
+    }
   }, [pathname])
 
   return (
@@ -46,7 +57,6 @@ export default function App() {
       <button type="button" className="skip" onClick={() => document.getElementById('main')?.focus()}>
         Skip to content
       </button>
-      <Petals />
       <Header />
       <main id="main" tabIndex={-1}>
         <div key={pathname} className="page-transition">
@@ -62,7 +72,7 @@ export default function App() {
       </main>
       <Footer />
       <StickyCTA />
-      {showTop && (
+      {showTop && pathname !== '/register' && (
         <button
           type="button"
           className="to-top no-print"

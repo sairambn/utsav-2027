@@ -5,6 +5,7 @@
 export const EVENT = {
   name: 'Utsav 2K27',
   officialName: 'UTSAV 2027',
+  siteUrl: 'https://utsav-2027.vercel.app',
   type: 'Ramp Walk',
   subtitle: 'A grand celebration of culture, tradition and talent!',
   tagline: 'Grace in Every Stride, Culture in Every Style!',
@@ -12,13 +13,12 @@ export const EVENT = {
   ctaHeadline: 'Don’t Just Be a Spectator — Be the Star of UTSAV!',
   host: 'Student Affairs Council (SAC)',
   college: 'Jeppiaar Engineering College (Autonomous)',
-  // Official event date from the SAC circular: 29 January 2027 (time TBA).
   date: '2027-01-29T00:00:00+05:30',
   dateLabel: '29 January 2027',
   timeLabel: 'To be announced by SAC',
-  venue: null, // Set to venue name when announced
+  venue: null,
   registrationOpen: true,
-  registrationDeadline: null, // ISO date; form closes automatically after this timestamp
+  registrationDeadline: null,
   deadlineLabel: 'To be announced by SAC',
   feeLabel: 'Solo ₹350 · Couple ₹700 · Group (7–9) ₹200/head',
 }
@@ -32,14 +32,11 @@ export const FEES = {
 }
 
 export const PAYMENT = {
-  warning: 'Kindly check the payment details before proceeding to payment.',
+  warning: 'Kindly verify the official bank details before making your payment.',
   accountName: 'JEPPIAAR ENGINEERING COLLEGE STUDENT AND STAFF DEVELOPMENT',
   accountNumber: '6446067668',
   ifsc: 'IDIB000J037',
 }
-
-// Official categories, guidelines and general rules are confirmed from the SAC PDF.
-export const IS_PROPOSED = false
 
 // mode: 'individual' (1 only), 'pair' (exact 2), 'both' (solo 1 OR group of 7–9)
 export const CATEGORIES = [
@@ -47,7 +44,7 @@ export const CATEGORIES = [
     id: 'mr-ms-utsav',
     number: '01',
     title: 'Mr. & Ms. UTSAV',
-    text: 'Individual participation; confidence, personality and traditional presentation.',
+    text: 'Individual participation celebrating confidence, personality and traditional presentation.',
     focus: ['Confidence', 'Personality', 'Traditional presentation'],
     mode: 'individual',
     min: 1,
@@ -57,7 +54,7 @@ export const CATEGORIES = [
     id: 'traditional-ramp-walk',
     number: '02',
     title: 'Traditional Ramp Walk',
-    text: 'Traditional attire, stage presence and walking style.',
+    text: 'Graceful traditional attire, commanding stage presence and polished walking style.',
     focus: ['Traditional attire', 'Stage presence', 'Walking style'],
     mode: 'both',
     min: 1,
@@ -68,7 +65,7 @@ export const CATEGORIES = [
     id: 'ethnic-fashion-show',
     number: '03',
     title: 'Ethnic Fashion Show',
-    text: 'Creative ethnic outfits and coordinated presentation.',
+    text: 'Creative ethnic silhouettes, thoughtful styling and coordinated stage presentation.',
     focus: ['Creative ethnic outfits', 'Coordinated presentation', 'Styling'],
     mode: 'both',
     min: 1,
@@ -79,7 +76,7 @@ export const CATEGORIES = [
     id: 'best-traditional-couple',
     number: '04',
     title: 'Best Traditional Couple',
-    text: 'One pair; traditional attire, coordination and presentation.',
+    text: 'One pair in harmonious traditional attire showcasing chemistry and coordination.',
     focus: ['Traditional attire', 'Pair coordination', 'Presentation'],
     mode: 'pair',
     min: 2,
@@ -89,7 +86,7 @@ export const CATEGORIES = [
     id: 'cultural-costume',
     number: '05',
     title: 'Cultural Costume Competition',
-    text: 'Represent a state, region or cultural identity through costume.',
+    text: 'Represent an Indian state, region or heritage identity through authentic costume.',
     focus: ['State or region authenticity', 'Costume craftsmanship', 'Cultural identity'],
     mode: 'both',
     min: 1,
@@ -100,7 +97,7 @@ export const CATEGORIES = [
     id: 'regional-showcase',
     number: '06',
     title: 'Regional Traditional Showcase',
-    text: 'Present regional culture, traditions, dance or customs.',
+    text: 'Bring regional traditions, folk dance or customs alive on the main stage.',
     focus: ['Regional culture & customs', 'Traditional dance / portrayal', 'Storytelling'],
     mode: 'both',
     min: 1,
@@ -110,10 +107,10 @@ export const CATEGORIES = [
 ]
 
 export const WHY_PARTICIPATE = [
-  { title: 'Showcase Talent & Creativity', text: 'Bring your styling, artistry, and cultural expression to the main stage.' },
-  { title: 'Represent Your Department', text: 'Walk with pride for your department across six flagship competition categories.' },
-  { title: 'Confidence & Stage Presence', text: 'Build poise, personality, and commanding presence in front of a live audience.' },
-  { title: 'Celebrate Indian Heritage', text: 'Honour India’s rich states, costumes, traditions, dance, and customs — with exciting prizes and recognition.' },
+  { title: 'Showcase Talent & Creativity', text: 'Bring your styling, artistry and cultural expression to the main stage.' },
+  { title: 'Represent Your Department', text: 'Walk with pride for your department across six flagship competitions.' },
+  { title: 'Confidence & Stage Presence', text: 'Build poise, personality and presence in front of a live audience.' },
+  { title: 'Celebrate Indian Heritage', text: 'Honour India’s states, costumes, dances and traditions under the spotlight.' },
 ]
 
 export const RULES = [
@@ -121,54 +118,54 @@ export const RULES = [
   'Participants must report to the venue at the time communicated by the organisers.',
   'Traditional and culturally appropriate costumes are encouraged.',
   'Vulgarity or inappropriate performances, costumes or content are strictly prohibited.',
-  'Participants must follow the instructions of SAC coordinators and event organisers.',
-  'Jury decisions will be final.',
-  'Shortlisted participants must attend the scheduled rehearsals and briefing sessions.',
+  'Participants must follow stage instructions and maintain discipline throughout the event.',
+  'The decision of the jury will be final and binding.',
+  'Further event details will be communicated to registered participants.',
 ]
 
 export const JUDGING_FOCUS = [
-  { title: 'Traditional Attire & Craft', text: 'Authenticity, neatness, creativity, and cultural appropriateness of costumes across all categories.' },
-  { title: 'Stage Presence & Walk', text: 'Poise, posture, confidence, walking style, and natural command of the ramp.' },
-  { title: 'Coordination & Presentation', text: 'Seamless chemistry for pairs and teams, cohesive themes, and confident individual presentation.' },
-  { title: 'Cultural & Regional Identity', text: 'Respectful and expressive portrayal of states, regions, traditions, dance, or customs.' },
+  { title: 'Traditional & Cultural Attire', text: 'Authenticity, craftsmanship and cultural appropriateness of costume and styling.' },
+  { title: 'Stage Presence & Confidence', text: 'Poise, personality, expression and walking style on the ramp.' },
+  { title: 'Coordination & Presentation', text: 'Team or pair harmony, timing and overall visual storytelling.' },
+  { title: 'Cultural Representation', text: 'Respectful and accurate portrayal of regional customs, traditions and heritage.' },
 ]
 
 export const SCHEDULE = [
   {
     step: '01',
     status: 'Open',
-    title: 'Registration Announcement',
-    date: 'Deadline TBA',
-    text: 'Interested students across all departments register online or through their respective department coordinators.',
+    title: 'Registration & Department Outreach',
+    date: 'Now Open',
+    text: 'Students across all departments register online or coordinate with their department representatives.',
   },
   {
     step: '02',
     status: 'Upcoming',
     title: 'Participant Submission & Shortlisting',
     date: 'Communicated by SAC',
-    text: 'Department coordinators submit participant lists to the SAC team. Shortlisted entries receive further instructions.',
+    text: 'Department coordinators submit participant lists to SAC. Shortlisted entries receive briefing updates.',
   },
   {
     step: '03',
     status: 'Mandatory',
     title: 'Briefing & Rehearsals',
     date: 'Dates TBA',
-    text: 'Shortlisted participants must attend the scheduled rehearsals, briefing sessions, and stage coordination.',
+    text: 'Shortlisted participants attend scheduled rehearsals, briefing sessions and stage coordination.',
   },
   {
     step: '04',
     status: 'Main Event',
     title: 'UTSAV 2027 Grand Showcase',
     date: '29 January 2027',
-    text: 'Six cultural ramp walk and fashion competitions, jury evaluation, exciting prizes, and recognition.',
+    text: 'Six cultural ramp walk competitions, jury evaluation, exciting prizes and recognition.',
   },
 ]
 
 export const COORDINATOR_GUIDE = [
   'Circulate the UTSAV 2027 announcement to students across all years in your department.',
   'Encourage maximum participation across all six competition categories.',
-  'Identify interested students and submit their complete participant details to the SAC team within the deadline.',
-  'Nominate a student coordinator from your department to support registration, communication, and rehearsal coordination.',
+  'Identify interested students and submit their complete participant details to SAC within the deadline.',
+  'Nominate a student coordinator from your department for registration and rehearsal coordination.',
 ]
 
 export const FAQS = [
@@ -177,32 +174,32 @@ export const FAQS = [
     a: 'UTSAV 2027 is scheduled for 29 January 2027. The exact venue and reporting time will be communicated by the Student Affairs Council (SAC).',
   },
   {
-    q: 'What are the competition categories?',
-    a: 'There are six categories: Mr. & Ms. UTSAV, Traditional Ramp Walk, Ethnic Fashion Show, Best Traditional Couple, Cultural Costume Competition, and Regional Traditional Showcase.',
+    q: 'What are the six competition categories?',
+    a: 'Mr. & Ms. UTSAV, Traditional Ramp Walk, Ethnic Fashion Show, Best Traditional Couple, Cultural Costume Competition and Regional Traditional Showcase.',
   },
   {
     q: 'How do I register for a category?',
-    a: 'You can submit your entry through the Register page on this website and/or coordinate with your respective department coordinator. Deadlines and further instructions will be communicated by the SAC team.',
+    a: 'Register directly on this website using the Register page — you’ll get an instant digital entry pass with a Reference ID. You can also coordinate through your department representative.',
   },
   {
     q: 'Can I participate individually or as a group?',
-    a: 'Mr. & Ms. UTSAV is strictly solo (1 participant) and Best Traditional Couple is for one pair (2 participants). The other four categories allow either Solo (1) or Group (7–9 participants, including the team leader).',
+    a: 'Mr. & Ms. UTSAV is strictly Solo (1) and Best Traditional Couple is one Pair (2). The other four categories accept either Solo (1) or Group (7–9 participants, including the team leader).',
+  },
+  {
+    q: 'What is the registration fee and how do I pay?',
+    a: 'Solo is ₹350, Couple (2) is ₹700 per pair, and Group (7–9) is ₹200 per head (₹1,400–₹1,800). Official bank details with one-click copy buttons and optional screenshot upload appear on the Register page.',
   },
   {
     q: 'What costume rules apply?',
-    a: 'Traditional and culturally appropriate costumes are encouraged. Vulgarity or inappropriate performances, costumes, or content are strictly prohibited.',
+    a: 'Traditional and culturally appropriate costumes are encouraged. Vulgarity or inappropriate performances, costumes or content are strictly prohibited.',
   },
   {
     q: 'Are rehearsals mandatory?',
     a: 'Yes. Shortlisted participants must attend the scheduled rehearsals and briefing sessions communicated by the organisers.',
   },
   {
-    q: 'Is there a registration fee?',
-    a: 'Yes — Solo Ramp Walk is ₹350, Couple Ramp Walk is ₹700 per pair, and Group Ramp Walk (7–9 participants) is ₹200 per head (₹1,400–₹1,800). Official bank account details are shown on the Register page with one-click copy buttons.',
-  },
-  {
     q: 'How are winners decided?',
-    a: 'Entries are evaluated by the official event jury on attire, presentation, stage presence, coordination, and cultural representation. Jury decisions are final.',
+    a: 'Entries are evaluated by the official event jury on attire, presentation, stage presence, coordination and cultural representation. Jury decisions are final.',
   },
 ]
 

@@ -1,283 +1,272 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Section from '../components/Section.jsx'
-import { CornerFiligree, LotusMark } from '../components/Ornament.jsx'
 import { CATEGORIES, DEPARTMENTS } from '../data/event.js'
+import { calculateFee, formatINR } from '../lib/validation.js'
 
 const titleOf = (id) => CATEGORIES.find((c) => c.id === id)?.title || id
 
-const formatIST = (iso) => {
-  if (!iso) return '—'
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return iso
-  return d.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })
+async function api(path, options = {}) {
+  const res = await fetch(path, { credentials: 'include', ...options })
+  if (res.status === 401) throw new Error('unauthorized')
+  if (!res.ok) throw new Error((await res.json().catch(() => null))?.error || `Error ${res.status}`)
+  return res.headers.get('content-type')?.includes('json') ? res.json() : res
+}
+
+function downloadCsv(rows) {
+  const esc = (v) => `"${String(v ?? '').replaceAll('"', '""')}"`
+  const header = ['Ref ID', 'Name', 'Register No', 'Department', 'Year', 'Category', 'Entry Type', 'Participants', 'Fee (INR)', 'UTR / Transaction ID', 'Mobile', 'Email', 'Proof URL', 'Submitted']
+  const lines = [
+    header.map(esc).join(','),
+    ...rows.map((r) => {
+      const cat = CATEGORIES.find((c) => c.id === r.category)
+      const count = 1 + (Array.isArray(r.members) ? r.members.length : 0)
+      const fee = r.feeAmount ?? calculateFee(cat, r.entryType, count)?.amount ?? ''
+      return [
+        r.id, r.name, r.registerNo, r.department, r.year, titleOf(r.category),
+        r.entryType, count, fee, r.transactionId || '', r.phone, r.email,
+        r.proofUrl || '', r.submittedAt,
+      ].map(esc).join(',')
+    }),
+  ]
+  const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'utsav-2027-registrations.csv'
+  a.click()
+  URL.revokeObjectURL(url)
 }
 
 export default function Admin() {
-  const searchRef = useRef(null)
-  const confirmDialog = useRef(null)
+  const [rows, setRows] = useState(null)
   const [password, setPassword] = useState('')
   const [showPw, setShowPw] = useState(false)
-  const [rows, setRows] = useState(null)
-  const [query, setQuery] = useState('')
-  const [category, setCategory] = useState('')
-  const [entryType, setEntryType] = useState('')
-  const [department, setDepartment] = useState('')
-  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [pendingDelete, setPendingDelete] = useState(null)
+  const [q, setQ] = useState('')
+  const [catFilter, setCatFilter] = useState('')
+  const [deptFilter, setDeptFilter] = useState('')
+  const [sortBy, setSortBy] = useState('newest')
+  const [confirmRow, setConfirmRow] = useState(null)
+  const dialogRef = useRef(null)
 
-  // Press "/" to quickly jump into the search box while signed in.
-  useEffect(() => {
-    if (!rows) return undefined
-    const onKey = (e) => {
-      const tag = document.activeElement?.tagName
-      if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
-        e.preventDefault()
-        searchRef.current?.focus()
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [rows])
-
-  async function api(path, options) {
-    const res = await fetch(`/api/admin/${path}`, {
-      ...options,
-      headers: { Authorization: `Bearer ${encodeURIComponent(password)}` },
-    }).catch(() => { throw new Error('Cannot reach the registration server.') })
-    if (!res.ok) {
-      const data = await res.json().catch(() => null)
-      throw new Error(data?.error || 'Request failed.')
-    }
-    return res
-  }
-
-  async function run(task) {
+  const load = useCallback(() => {
     setBusy(true)
-    setMessage('')
-    try { await task() }
-    catch (err) { setMessage(err.message) }
-    finally { setBusy(false) }
+    return api('/api/admin/registrations')
+      .then((d) => { setRows(d.registrations || []); setError('') })
+      .catch((e) => { if (e.message === 'unauthorized') setRows(null); else setError(e.message) })
+      .finally(() => setBusy(false))
+  }, [])
+
+  useEffect(() => { load() }, [load])
+
+  useEffect(() => {
+    const el = dialogRef.current
+    if (!el) return
+    if (confirmRow && !el.open) {
+      if (typeof el.showModal === 'function') el.showModal()
+      else el.setAttribute('open', '')
+    } else if (!confirmRow && el.open) {
+      if (typeof el.close === 'function') el.close()
+      else el.removeAttribute('open')
+    }
+  }, [confirmRow])
+
+  const login = async (e) => {
+    e.preventDefault()
+    setError('')
+    try {
+      await api('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      })
+      setPassword('')
+      await load()
+    } catch (err) {
+      setError(err.message === 'unauthorized' ? 'Incorrect password.' : 'Organiser API is unavailable on static hosting. Please manage live entries directly in the Google Sheet.')
+    }
   }
 
-  const load = () => run(async () => {
-    const data = await (await api('registrations')).json().catch(() => null)
-    if (!Array.isArray(data?.rows)) throw new Error('Cannot reach the registration server.')
-    setRows(data.rows)
-  })
+  const logout = () => api('/api/admin/logout', { method: 'POST' }).catch(() => {}).finally(() => setRows(null))
 
-  const download = () => run(async () => {
-    const url = URL.createObjectURL(await (await api('registrations.csv')).blob())
-    Object.assign(document.createElement('a'), { href: url, download: 'utsav-2027-registrations.csv' }).click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-  })
-
-  const askDelete = (row) => {
-    setPendingDelete(row)
-    confirmDialog.current?.showModal()
+  const remove = async (row) => {
+    setConfirmRow(null)
+    try {
+      await api(`/api/admin/registrations/${row.id}`, { method: 'DELETE' })
+      setRows((prev) => prev.filter((x) => x.id !== row.id))
+    } catch (err) {
+      setError(err.message)
+    }
   }
 
-  const confirmDelete = () => {
-    const row = pendingDelete
-    confirmDialog.current?.close()
-    setPendingDelete(null)
-    if (!row) return
-    run(async () => {
-      await api(`registrations/${row.id}`, { method: 'DELETE' })
-      setRows((list) => list.filter((r) => r.id !== row.id))
+  const filtered = useMemo(() => {
+    if (!rows) return []
+    const needle = q.trim().toLowerCase()
+    const list = rows.filter((r) => {
+      if (catFilter && r.category !== catFilter) return false
+      if (deptFilter && r.department !== deptFilter) return false
+      if (!needle) return true
+      return [r.id, r.name, r.registerNo, r.department, r.transactionId, r.email, r.phone]
+        .some((v) => String(v || '').toLowerCase().includes(needle))
     })
-  }
+    return [...list].sort((a, b) => {
+      if (sortBy === 'name') return String(a.name).localeCompare(String(b.name))
+      if (sortBy === 'category') return String(a.category).localeCompare(String(b.category))
+      return String(b.submittedAt || '').localeCompare(String(a.submittedAt || ''))
+    })
+  }, [rows, q, catFilter, deptFilter, sortBy])
 
   const stats = useMemo(() => {
-    if (!rows) return null
-    const participants = rows.reduce((n, r) => n + 1 + (Array.isArray(r.members) ? r.members.length : 0), 0)
-    const teamCount = rows.filter((r) => r.entryType === 'team').length
-    const byCategory = CATEGORIES.map((c) => ({
-      id: c.id,
-      title: c.title,
-      count: rows.filter((r) => r.category === c.id).length,
-    }))
-    const maxCat = Math.max(1, ...byCategory.map((c) => c.count))
-    return { total: rows.length, participants, individual: rows.length - teamCount, team: teamCount, byCategory, maxCat }
+    const list = rows || []
+    let participants = 0
+    let fees = 0
+    const byCat = Object.fromEntries(CATEGORIES.map((c) => [c.id, 0]))
+    for (const r of list) {
+      const cat = CATEGORIES.find((c) => c.id === r.category)
+      const count = 1 + (Array.isArray(r.members) ? r.members.length : 0)
+      participants += count
+      fees += r.feeAmount ?? calculateFee(cat, r.entryType, count)?.amount ?? 0
+      if (byCat[r.category] !== undefined) byCat[r.category] += 1
+    }
+    return { entries: list.length, participants, fees, byCat }
   }, [rows])
 
-  if (!rows) {
+  if (rows === null) {
     return (
-      <Section level={1} title="Organiser Dashboard" intro="Sign in with the server organiser password to view, filter, and export UTSAV 2027 registrations.">
-        <form className="card login" onSubmit={(e) => { e.preventDefault(); load() }}>
-          <CornerFiligree />
-          <div style={{ display: 'flex', justifyContent: 'center', color: 'var(--gold)' }}>
-            <LotusMark size={28} />
-          </div>
-          <div className="field" style={{ textAlign: 'left' }}>
-            <label htmlFor="password">Organiser Password</label>
+      <Section level={1} title="Organiser Sign In" intro="Live UTSAV 2027 registrations are archived in the private dual Google Sheets backend. Sign in here when connected to the local organiser API.">
+        <form className="login" onSubmit={login}>
+          <div className="field">
+            <label htmlFor="admin-pw">Password</label>
             <div className="pw-wrap">
               <input
-                id="password"
+                id="admin-pw"
                 type={showPw ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
                 required
               />
-              <button
-                type="button"
-                className="pw-toggle"
-                onClick={() => setShowPw((v) => !v)}
-                aria-label={showPw ? 'Hide password' : 'Show password'}
-              >
+              <button type="button" className="pw-toggle" onClick={() => setShowPw((v) => !v)}>
                 {showPw ? 'Hide' : 'Show'}
               </button>
             </div>
           </div>
-          <button type="submit" className="btn" disabled={busy}>
-            {busy ? 'Signing in…' : 'Sign In'}
-          </button>
-          {message && <p className="error" role="alert">{message}</p>}
+          {error && <p className="error" role="alert">{error}</p>}
+          <button type="submit" className="btn">Sign In</button>
         </form>
       </Section>
     )
   }
 
-  const q = query.trim().toLowerCase()
-  const shown = rows.filter((r) => {
-    const members = Array.isArray(r.members) ? r.members : []
-    const type = r.entryType === 'team' ? 'team' : 'individual'
-    if (category && r.category !== category) return false
-    if (entryType && type !== entryType) return false
-    if (department && r.department !== department) return false
-    if (!q) return true
-    const ref = `u27-${String(r.id).padStart(4, '0')}`
-    return [ref, r.name, r.registerNo, r.email, r.phone, r.department, r.notes, ...members]
-      .some((v) => String(v || '').toLowerCase().includes(q))
-  })
-
   return (
-    <Section level={1} title="UTSAV 2027 Registrations">
+    <Section level={1} title="Organiser Dashboard" intro="Manage entries, verify payment references and export CSV rosters.">
       <div className="kpi-grid">
-        <div className="kpi"><strong>{stats.total}</strong><span>Total Entries</span></div>
-        <div className="kpi"><strong>{stats.participants}</strong><span>Participants</span></div>
-        <div className="kpi"><strong>{stats.individual}</strong><span>Individual</span></div>
-        <div className="kpi"><strong>{stats.team}</strong><span>Team / Pair</span></div>
+        <div className="kpi"><span>Entries</span><strong>{stats.entries}</strong></div>
+        <div className="kpi"><span>Participants</span><strong>{stats.participants}</strong></div>
+        <div className="kpi"><span>Est. Fees</span><strong>{formatINR(stats.fees)}</strong></div>
+        <div className="kpi"><span>Shown</span><strong>{filtered.length}</strong></div>
       </div>
 
       <div className="card" style={{ marginBottom: '1.5rem' }}>
-        <CornerFiligree />
-        <h2 style={{ fontSize: '1.05rem', marginBottom: '1rem' }}>Category Breakdown</h2>
+        <h2 style={{ fontSize: '1.25rem', marginBottom: '1rem' }}>Entries by Category</h2>
         <div className="breakdown">
-          {stats.byCategory.map((c) => (
-            <div className="bar-row" key={c.id}>
-              <div className="bar-head">
-                <span>{c.title}</span>
-                <span>{c.count}</span>
+          {CATEGORIES.map((c) => {
+            const count = stats.byCat[c.id] || 0
+            const pct = stats.entries ? Math.round((count / stats.entries) * 100) : 0
+            return (
+              <div key={c.id}>
+                <div className="bar-head"><span>{c.title}</span><strong>{count} ({pct}%)</strong></div>
+                <div className="bar-track"><div className="bar-fill" style={{ width: `${pct}%` }} /></div>
               </div>
-              <div className="bar-track">
-                <div className="bar-fill" style={{ width: `${(c.count / stats.maxCat) * 100}%` }} />
-              </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </div>
 
       <div className="toolbar no-print">
         <div className="search-wrap">
-          <input
-            ref={searchRef}
-            aria-label="Search entries (press slash to focus)"
-            placeholder="Search ref, name, reg. no., phone… (/)"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          {query && (
-            <button type="button" className="search-clear" aria-label="Clear search" onClick={() => setQuery('')}>✕</button>
-          )}
+          <input placeholder="Search name, register no, UTR…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search entries" />
+          {q && <button type="button" className="search-clear" onClick={() => setQ('')} aria-label="Clear search">✕</button>}
         </div>
-        <select aria-label="Filter by category" value={category} onChange={(e) => setCategory(e.target.value)}>
+        <select value={catFilter} onChange={(e) => setCatFilter(e.target.value)} aria-label="Filter category">
           <option value="">All categories</option>
           {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
         </select>
-        <select aria-label="Filter by entry type" value={entryType} onChange={(e) => setEntryType(e.target.value)}>
-          <option value="">All types</option>
-          <option value="individual">Individual</option>
-          <option value="team">Team / Pair</option>
-        </select>
-        <select aria-label="Filter by department" value={department} onChange={(e) => setDepartment(e.target.value)}>
-          <option value="">All departments</option>
+        <select value={deptFilter} onChange={(e) => setDeptFilter(e.target.value)} aria-label="Filter department">
+          <option value="">All depts</option>
           {DEPARTMENTS.map((d) => <option key={d} value={d}>{d}</option>)}
         </select>
-        <button type="button" className="btn small" onClick={load} disabled={busy}>Refresh</button>
-        <button type="button" className="btn small" onClick={download} disabled={busy}>Download CSV</button>
+        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} aria-label="Sort entries">
+          <option value="newest">Newest</option>
+          <option value="name">Name</option>
+          <option value="category">Category</option>
+        </select>
+        <button type="button" className="btn small ghost" onClick={() => load()} disabled={busy}>Refresh</button>
+        <button type="button" className="btn small" onClick={() => downloadCsv(filtered)}>Export CSV</button>
         <button type="button" className="btn small ghost" onClick={() => window.print()}>Print</button>
-        <button type="button" className="btn small ghost" onClick={() => { setRows(null); setPassword('') }}>Sign Out</button>
+        <button type="button" className="btn small ghost" onClick={logout}>Sign Out</button>
       </div>
-
-      <p className="meta" style={{ marginBottom: '0.75rem' }}>
-        Showing {shown.length} of {rows.length} entries
-      </p>
-      {message && <p className="error" role="alert" style={{ marginBottom: '0.75rem' }}>{message}</p>}
 
       <div className="table-wrap">
         <table>
           <thead>
             <tr>
-              <th className="sticky-col">Ref</th>
+              <th className="sticky-col">Ref ID</th>
               <th>Student</th>
-              <th>Reg. No.</th>
-              <th>Contact</th>
-              <th>Dept / Year</th>
+              <th>Dept / Yr</th>
               <th>Category</th>
-              <th>Type</th>
-              <th>Team &amp; Notes</th>
-              <th>Submitted</th>
-              <th className="no-print">Action</th>
+              <th>Entry</th>
+              <th>Fee / UTR</th>
+              <th>Contact</th>
+              <th className="no-print">Actions</th>
             </tr>
           </thead>
           <tbody>
-            {shown.map((r) => {
-              const members = Array.isArray(r.members) ? r.members : []
-              const type = r.entryType === 'team' ? 'Team' : 'Individual'
+            {filtered.map((r) => {
+              const cat = CATEGORIES.find((c) => c.id === r.category)
+              const count = 1 + (Array.isArray(r.members) ? r.members.length : 0)
+              const fee = r.feeAmount ?? calculateFee(cat, r.entryType, count)?.amount ?? null
               return (
                 <tr key={r.id}>
-                  <td className="sticky-col"><span className="ref-pill">U27-{String(r.id).padStart(4, '0')}</span></td>
-                  <td><strong>{r.name}</strong></td>
-                  <td>{r.registerNo}</td>
-                  <td>{r.phone}<br /><span className="meta">{r.email}</span></td>
-                  <td>{r.department}<br /><span className="meta">Year {r.year}</span></td>
+                  <td className="sticky-col ref-pill">{r.id}</td>
+                  <td><strong>{r.name}</strong><br /><span className="meta">{r.registerNo}</span></td>
+                  <td>{r.department} · Yr {r.year}</td>
                   <td>{titleOf(r.category)}</td>
-                  <td><span className={`badge ${r.entryType === 'team' ? 'pair' : 'individual'}`}>{type}</span></td>
                   <td>
-                    {members.length > 0 ? members.join(', ') : <span className="meta">—</span>}
-                    {r.notes && <p className="meta" style={{ margin: '0.35rem 0 0' }}>{r.notes}</p>}
+                    <span className={`badge ${r.entryType === 'team' ? 'pair' : 'individual'}`}>
+                      {r.entryType === 'team' ? `Team (${count})` : 'Solo'}
+                    </span>
                   </td>
-                  <td><span className="meta">{formatIST(r.createdAt)}</span></td>
+                  <td>
+                    {fee !== null ? formatINR(fee) : '—'}
+                    {r.transactionId && <><br /><span className="meta">{r.transactionId}</span></>}
+                    {r.proofUrl && <><br /><a href={r.proofUrl} target="_blank" rel="noopener noreferrer">Proof</a></>}
+                  </td>
+                  <td>{r.phone}<br /><span className="meta">{r.email}</span></td>
                   <td className="no-print">
-                    <button type="button" className="btn small danger" onClick={() => askDelete(r)}>Delete</button>
+                    <button type="button" className="btn small danger" onClick={() => setConfirmRow(r)}>Delete</button>
                   </td>
                 </tr>
               )
             })}
+            {filtered.length === 0 && (
+              <tr><td colSpan={8} className="meta" style={{ textAlign: 'center', padding: '2rem' }}>No matching registrations found.</td></tr>
+            )}
           </tbody>
         </table>
       </div>
-      {shown.length === 0 && <p className="intro" style={{ marginTop: '1.5rem' }}>No matching entries found.</p>}
 
-      <dialog
-        ref={confirmDialog}
-        className="confirm-dialog"
-        aria-labelledby="confirm-del-title"
-        onClick={(e) => { if (e.target === confirmDialog.current) { setPendingDelete(null); confirmDialog.current.close() } }}
-      >
-        <div className="confirm-body card">
-          <CornerFiligree />
-          <h2 id="confirm-del-title" style={{ marginTop: 0 }}>Delete Registration?</h2>
-          <p className="meta">
-            This will permanently remove <strong>{pendingDelete?.name}</strong> ({pendingDelete?.registerNo}) from {titleOf(pendingDelete?.category)}.
-          </p>
-          <div className="actions" style={{ marginTop: '1.25rem' }}>
-            <button type="button" className="btn small ghost" onClick={() => { setPendingDelete(null); confirmDialog.current?.close() }}>Cancel</button>
-            <button type="button" className="btn small danger" onClick={confirmDelete}>Yes, Delete</button>
+      <dialog ref={dialogRef} className="confirm-dialog" onClose={() => setConfirmRow(null)}>
+        {confirmRow && (
+          <div className="confirm-body">
+            <h2>Delete entry {confirmRow.id}?</h2>
+            <p>Remove <strong>{confirmRow.name}</strong> ({confirmRow.registerNo}) from {titleOf(confirmRow.category)}?</p>
+            <div className="actions">
+              <button type="button" className="btn danger" onClick={() => remove(confirmRow)}>Delete</button>
+              <button type="button" className="btn ghost" onClick={() => setConfirmRow(null)}>Cancel</button>
+            </div>
           </div>
-        </div>
+        )}
       </dialog>
     </Section>
   )

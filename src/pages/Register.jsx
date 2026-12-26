@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Section from '../components/Section.jsx'
 import PaymentDetailsCard from '../components/PaymentDetailsCard.jsx'
-import { CategoryIcon, CornerFiligree, LotusMark } from '../components/Ornament.jsx'
+import PaymentProofUpload from '../components/PaymentProofUpload.jsx'
+import { CategoryIcon } from '../components/Ornament.jsx'
 import { useClipboard } from '../hooks/useClipboard.js'
 import { useToast } from '../context/ToastContext.jsx'
-import { CATEGORIES, DEPARTMENTS, EVENT, FEES, YEARS, categoryModeLabel } from '../data/event.js'
+import { CATEGORIES, DEPARTMENTS, EVENT, FEES, YEARS, categoryFeeSummary } from '../data/event.js'
 import {
   ENDPOINT,
   calculateFee,
@@ -39,11 +40,10 @@ function adaptForCategory(prev, categoryId) {
     return { ...prev, category: categoryId, entryType: 'individual', members: [] }
   }
   if (cat.mode === 'pair') {
-    const partner = prev.members[0] || ''
-    return { ...prev, category: categoryId, entryType: 'team', members: [partner] }
+    return { ...prev, category: categoryId, entryType: 'team', members: [prev.members[0] || ''] }
   }
-  const minOthers = (cat.teamMin || FEES.groupMin) - 1 // 6 others => 7 total
-  const maxOthers = cat.max - 1                        // 8 others => 9 total
+  const minOthers = (cat.teamMin || FEES.groupMin) - 1
+  const maxOthers = cat.max - 1
   const nextType = prev.entryType === 'team' ? 'team' : 'individual'
   let nextMembers = []
   if (nextType === 'team') {
@@ -58,8 +58,8 @@ function adaptForCategory(prev, categoryId) {
 function hasAnyInput(form) {
   return Boolean(
     form.name || form.registerNo || form.email || form.phone ||
-    form.department || form.year || form.category || form.notes ||
-    form.members.some(Boolean),
+    form.department || form.year || form.category || form.transactionId ||
+    form.notes || form.consent || form.members.some(Boolean),
   )
 }
 
@@ -67,6 +67,7 @@ export default function Register() {
   const [params] = useSearchParams()
   const receiptRef = useRef(null)
   const addMemberRef = useRef(null)
+  const [restoredDraft, setRestoredDraft] = useState(() => storage.hasDraft())
   const [form, setForm] = useState(() => {
     const draft = storage.load()
     const picked = params.get('category')
@@ -77,6 +78,7 @@ export default function Register() {
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState({ type: 'idle', message: '' })
   const [receipt, setReceipt] = useState(null)
+  const [paymentProof, setPaymentProof] = useState(null)
   const [confirmClear, setConfirmClear] = useState(false)
   const { copy, copied } = useClipboard(2000)
   const { showToast } = useToast()
@@ -91,7 +93,12 @@ export default function Register() {
 
   useEffect(() => {
     if (status.type !== 'done' && !receipt) {
-      if (hasAnyInput(form)) storage.save(form)
+      if (hasAnyInput(form)) {
+        storage.save(form)
+      } else {
+        storage.clear()
+        setRestoredDraft(false)
+      }
     }
   }, [form, status.type, receipt])
 
@@ -114,22 +121,9 @@ export default function Register() {
   const isIndividualOnly = category?.mode === 'individual'
   const showMembers = Boolean(category && (isPair || (category.mode === 'both' && entryType === 'team')))
   const minOtherMembers = isPair ? 1 : (category?.teamMin || FEES.groupMin) - 1
-  const participantTotal = showMembers ? 1 + form.members.length : 1
-  const liveFee = calculateFee(category, entryType, participantTotal)
-
-  // Team-aware live 4-step completion tracking
-  const step1Done = Boolean(form.name.trim() && form.registerNo.trim() && form.department && form.year && form.phone.trim() && form.email.trim())
   const filledMembers = form.members.filter((m) => m.trim().length >= 2)
-  const membersSatisfied = !showMembers || (isPair ? filledMembers.length === 1 : filledMembers.length >= minOtherMembers)
-  const step2Done = Boolean(category && membersSatisfied)
-  const step3Done = Boolean(form.transactionId.trim())
-  const step4Done = Boolean(form.consent)
-  const totalSlots = showMembers ? 9 : 8
-  const filledSlots =
-    [form.name, form.registerNo, form.department, form.year, form.phone, form.email, form.category].filter((v) => String(v || '').trim()).length +
-    (showMembers && membersSatisfied ? 1 : 0) +
-    (form.consent ? 1 : 0)
-  const completionPct = Math.round((filledSlots / totalSlots) * 100)
+  const liveCount = showMembers ? 1 + form.members.length : 1
+  const liveFee = calculateFee(category, entryType, liveCount)
 
   const set = (key, value) => {
     setForm((f) => ({ ...f, [key]: value }))
@@ -171,7 +165,9 @@ export default function Register() {
 
   const clearDraft = () => {
     storage.clear()
+    setRestoredDraft(false)
     setForm(emptyForm())
+    setPaymentProof(null)
     setErrors({})
     setConfirmClear(false)
     setStatus({ type: 'idle', message: '' })
@@ -199,7 +195,9 @@ export default function Register() {
     setErrors(found)
     const first = Object.keys(found)[0]
     if (first) {
-      const target = document.getElementById(first)
+      const target = first === 'category'
+        ? document.querySelector('input[name="category"]')
+        : document.getElementById(first)
       target?.focus()
       target?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
       return setStatus({ type: 'error', message: 'Please review the highlighted fields before submitting.' })
@@ -210,22 +208,26 @@ export default function Register() {
       const saved = storage.save(cleaned)
       return setStatus({
         type: 'error',
-        message: `Online registration is not connected yet, so your entry has NOT been sent. ${saved ? 'A draft is saved on this device.' : 'This browser could not save a draft.'}`,
+        message: `Online registration is not connected yet, so your entry has NOT been sent. ${saved ? 'Your draft is saved on this device.' : 'Please contact a coordinator.'}`,
       })
     }
 
-    setStatus({ type: 'sending', message: 'Submitting your registration…' })
+    setStatus({ type: 'sending', message: paymentProof ? 'Uploading payment proof & submitting…' : 'Submitting your registration…' })
     try {
-      const res = await submitRegistration(cleaned)
+      const res = await submitRegistration(cleaned, ENDPOINT, fetch, paymentProof)
       storage.clear()
+      setRestoredDraft(false)
       setReceipt({
         id: res.id || '',
         ...cleaned,
         categoryTitle: category?.title || cleaned.category,
         fee: calculateFee(category, cleaned.entryType, 1 + cleaned.members.length),
+        proofAttempted: Boolean(paymentProof),
+        proofSaved: Boolean(res.proofSaved),
         submittedAt: new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }),
       })
       setForm(emptyForm())
+      setPaymentProof(null)
       setStatus({ type: 'done', message: 'Registration received successfully.' })
     } catch (err) {
       setStatus({
@@ -236,70 +238,85 @@ export default function Register() {
   }
 
   if (receipt) {
+    const refLabel = receipt.id || receipt.registerNo
+    const entryLabel = receipt.entryType === 'team'
+      ? `${receipt.members.length === 1 ? 'Couple' : 'Group'} (${1 + receipt.members.length} participants)`
+      : 'Solo (1 participant)'
+    const waText = [
+      `*${EVENT.officialName} — Entry Pass*`,
+      `Ref: ${refLabel}`,
+      `Category: ${receipt.categoryTitle}`,
+      `Participant: ${receipt.name} (${receipt.registerNo})`,
+      `Dept: ${receipt.department} · Year ${receipt.year}`,
+      `Entry: ${entryLabel}`,
+      receipt.fee ? `Fee: ${formatINR(receipt.fee.amount)}` : '',
+      `Date: ${EVENT.dateLabel}`,
+    ].filter(Boolean).join('\n')
+
     return (
       <Section
         level={1}
         title="Entry Pass Confirmed"
-        intro={`Thank you for registering for ${EVENT.officialName}! Save or print this digital entry pass for your records.`}
+        intro={`You’re registered for ${EVENT.officialName}! Save or print this pass for check-in.`}
       >
-        <div ref={receiptRef} tabIndex={-1} className="card pass-ticket" role="status">
-          <CornerFiligree />
-          <div className="receipt-head">
-            <div className="receipt-badge" aria-hidden="true">✓</div>
-            <p className="eyebrow" style={{ marginBottom: '0.25rem' }}>{EVENT.officialName} · Digital Entry Pass</p>
-            <h2 style={{ margin: '0 0 0.3rem', fontSize: '1.55rem' }}>{receipt.categoryTitle}</h2>
-            <p className="meta" style={{ margin: 0 }}>{EVENT.dateLabel} · {EVENT.host}, {EVENT.college}</p>
-            {receipt.id && (
-              <div className="ref-box">
-                <span>{receipt.id}</span>
-                <button
-                  type="button"
-                  className="btn small ghost no-print copy-btn"
-                  onClick={() => copyRef(receipt.id)}
-                >
-                  {copied ? 'Copied!' : 'Copy'}
-                </button>
-              </div>
-            )}
+        <div ref={receiptRef} tabIndex={-1} className="ticket" data-silk={receipt.category} role="status">
+          <div className="ticket-band">
+            <span className="badge status-confirmed">Confirmed</span>
+            <h2>{receipt.categoryTitle}</h2>
+            <p>{EVENT.officialName} · {EVENT.dateLabel} · {EVENT.host}, {EVENT.college}</p>
           </div>
 
-          <dl className="receipt-grid">
+          <div className="ref-box">
+            <span>Reference ID</span>
+            <strong>{refLabel}</strong>
+            <button
+              type="button"
+              className="btn small ghost no-print"
+              onClick={() => copyRef(refLabel)}
+            >
+              {copied ? 'Copied ✓' : 'Copy'}
+            </button>
+          </div>
+
+          {receipt.proofAttempted && !receipt.proofSaved && (
+            <p className="note" style={{ margin: '1rem 1.75rem 0' }}>
+              Your registration is confirmed, but the payment screenshot could not be saved automatically. Please keep it handy and share it with a coordinator during verification.
+            </p>
+          )}
+
+          <dl className="summary">
             <div><dt>Student Name</dt><dd>{receipt.name}</dd></div>
-            <div><dt>Register Number</dt><dd>{receipt.registerNo}</dd></div>
-            <div><dt>Department &amp; Year</dt><dd>{receipt.department} · Year {receipt.year}</dd></div>
-            <div><dt>Mobile Number</dt><dd>{receipt.phone}</dd></div>
-            <div><dt>Email</dt><dd>{receipt.email}</dd></div>
-            <div><dt>Entry Type</dt><dd>{receipt.entryType === 'team' ? `${receipt.members.length === 1 ? 'Couple' : 'Group'} (${1 + receipt.members.length} participants)` : 'Solo (1 participant)'}</dd></div>
-            {receipt.fee && (
-              <div><dt>Registration Fee</dt><dd>{formatINR(receipt.fee.amount)} ({receipt.fee.formula})</dd></div>
-            )}
+            <div><dt>Register No.</dt><dd>{receipt.registerNo}</dd></div>
+            <div><dt>Dept &amp; Year</dt><dd>{receipt.department} · Year {receipt.year}</dd></div>
+            <div><dt>Entry Type</dt><dd>{entryLabel}</dd></div>
             {receipt.members.length > 0 && (
-              <div style={{ gridColumn: '1 / -1' }}>
-                <dt>Team Members / Partner</dt>
-                <dd>{receipt.members.join(', ')}</dd>
-              </div>
+              <div><dt>Team / Partner</dt><dd>{receipt.members.join(', ')}</dd></div>
             )}
-            {receipt.transactionId && (
-              <div><dt>Transaction ID / UTR</dt><dd>{receipt.transactionId}</dd></div>
-            )}
-            {receipt.notes && (
-              <div style={{ gridColumn: '1 / -1' }}>
-                <dt>Theme / Music Notes</dt>
-                <dd>{receipt.notes}</dd>
+            {receipt.fee && (
+              <div>
+                <dt>Fee{receipt.transactionId ? ' / UTR' : ''}</dt>
+                <dd>{formatINR(receipt.fee.amount)}{receipt.transactionId ? ` · ${receipt.transactionId}` : ''}</dd>
               </div>
             )}
             <div><dt>Submitted</dt><dd>{receipt.submittedAt}</dd></div>
-            <div><dt>Next Step</dt><dd>Watch for SAC briefing &amp; rehearsal updates</dd></div>
           </dl>
 
-          <div className="actions no-print">
+          <div className="actions no-print" style={{ padding: '0 1.75rem 1.75rem', marginTop: 0 }}>
             <button type="button" className="btn" onClick={() => window.print()}>Print Entry Pass</button>
+            <a
+              className="btn ghost"
+              href={`https://wa.me/?text=${encodeURIComponent(waText)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Share on WhatsApp
+            </a>
             <button
               type="button"
               className="btn ghost"
               onClick={() => { setReceipt(null); setStatus({ type: 'idle', message: '' }) }}
             >
-              Register Another Entry
+              Register Another
             </button>
           </div>
         </div>
@@ -310,37 +327,18 @@ export default function Register() {
   return (
     <Section
       level={1}
-      title="Participant Registration"
-      intro={`Register for ${EVENT.officialName} (${EVENT.dateLabel}). For team or pair entries, the team leader submits once with all member names.`}
+      title="Register"
+      intro={`${EVENT.officialName} (${EVENT.dateLabel}) · ${EVENT.feeLabel}. For couple or group entries, the team leader submits once.`}
     >
       {!ENDPOINT && (
-        <p className="note">Preview mode: entries are not sent to the organisers yet.</p>
+        <p className="note" style={{ marginBottom: '1.25rem' }}>
+          Preview mode: backend endpoint is not connected yet, so entries are saved only on this device.
+        </p>
       )}
 
-      <div className="step-rail step-rail-4 no-print" aria-label="Registration progress">
-        <div className={`step-pill${step1Done ? ' done' : ' active'}`}>
-          <span>{step1Done ? '✓' : '1'}</span>
-          <strong>Student</strong>
-        </div>
-        <div className={`step-pill${step2Done ? ' done' : step1Done ? ' active' : ''}`}>
-          <span>{step2Done ? '✓' : '2'}</span>
-          <strong>Category</strong>
-        </div>
-        <div className={`step-pill${step3Done ? ' done' : step2Done ? ' active' : ''}`}>
-          <span>{step3Done ? '✓' : '3'}</span>
-          <strong>Payment</strong>
-        </div>
-        <div className={`step-pill${step4Done ? ' done' : (step2Done ? ' active' : '')}`}>
-          <span>{step4Done ? '✓' : '4'}</span>
-          <strong>Confirm</strong>
-        </div>
-      </div>
-
-      {hasAnyInput(form) && (
+      {restoredDraft && (
         <div className="draft-banner no-print">
-          <span>
-            {confirmClear ? 'Clear all saved details from this device?' : 'A draft of your details is auto-saved on this device.'}
-          </span>
+          <span>{confirmClear ? 'Clear your saved draft from this device?' : 'Restored your saved draft from this device.'}</span>
           <div style={{ display: 'flex', gap: '0.5rem' }}>
             {confirmClear ? (
               <>
@@ -355,275 +353,260 @@ export default function Register() {
       )}
 
       <div className="reg-layout">
-        <form className="form card" onSubmit={onSubmit} noValidate>
-          <p className="form-section-title">1. Student Details</p>
-
-          <Field id="name" label="Student Name" required error={errors.name}>
-            <input {...bind('name')} autoComplete="name" maxLength={80} placeholder="Full name as in college records" />
-          </Field>
-
-          <Field id="registerNo" label="Register Number" required error={errors.registerNo}>
-            <input {...bind('registerNo')} maxLength={20} placeholder="e.g. 310823104001" style={{ textTransform: 'uppercase' }} />
-          </Field>
-
-          <Field id="department" label="Department" required error={errors.department}>
-            <select {...bind('department')}>
-              <option value="">Select department</option>
-              {DEPARTMENTS.map((d) => <option key={d} value={d}>{d}</option>)}
-            </select>
-          </Field>
-
-          <Field id="year" label="Year of Study" required error={errors.year}>
-            <select {...bind('year')}>
-              <option value="">Select year</option>
-              {YEARS.map((y) => <option key={y} value={y}>Year {y}</option>)}
-            </select>
-          </Field>
-
-          <Field id="phone" label="Mobile Number" required error={errors.phone}>
-            <input {...bind('phone')} type="tel" inputMode="numeric" maxLength={18} autoComplete="tel" placeholder="10-digit mobile number" />
-          </Field>
-
-          <Field id="email" label="Email Address" required error={errors.email}>
-            <input {...bind('email')} type="email" autoComplete="email" placeholder="student@example.com" />
-          </Field>
-
-          <p className="form-section-title">2. Competition Entry</p>
-
-          <div className="wide">
-            <Field id="category" label="Competition Category" required error={errors.category}>
-              <select
-                id="category"
-                name="category"
-                value={form.category}
-                onChange={(e) => onCategoryChange(e.target.value)}
-                aria-invalid={Boolean(errors.category)}
-                aria-describedby={errors.category ? 'category-error' : undefined}
-              >
-                <option value="">Select a category</option>
-                {CATEGORIES.map((c) => (
-                  <option key={c.id} value={c.id}>{c.number}. {c.title}</option>
-                ))}
+        <form className="form" onSubmit={onSubmit} noValidate>
+          <fieldset className="panel">
+            <legend>1. Student Details</legend>
+            <Field id="name" label="Student Name" required error={errors.name}>
+              <input {...bind('name')} autoComplete="name" maxLength={80} placeholder="Full name as in college records" />
+            </Field>
+            <Field id="registerNo" label="Register Number" required error={errors.registerNo}>
+              <input {...bind('registerNo')} maxLength={20} placeholder="e.g. 310823104001" style={{ textTransform: 'uppercase' }} />
+            </Field>
+            <Field id="department" label="Department" required error={errors.department}>
+              <select {...bind('department')}>
+                <option value="">Select department</option>
+                {DEPARTMENTS.map((d) => <option key={d} value={d}>{d}</option>)}
               </select>
             </Field>
-            <div className="quick-cats no-print" role="group" aria-label="Quick pick competition category">
-              {CATEGORIES.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  aria-pressed={form.category === c.id}
-                  className={`quick-cat-pill${form.category === c.id ? ' active' : ''}`}
-                  onClick={() => onCategoryChange(c.id)}
-                >
-                  <CategoryIcon id={c.id} size={16} />
-                  <span>{c.title}</span>
-                </button>
-              ))}
+            <Field id="year" label="Year of Study" required error={errors.year}>
+              <select {...bind('year')}>
+                <option value="">Select year</option>
+                {YEARS.map((y) => <option key={y} value={y}>Year {y}</option>)}
+              </select>
+            </Field>
+            <Field id="phone" label="Mobile Number" required error={errors.phone}>
+              <input {...bind('phone')} type="tel" inputMode="numeric" maxLength={18} autoComplete="tel" placeholder="10-digit mobile number" />
+            </Field>
+            <Field id="email" label="Email Address" required error={errors.email}>
+              <input {...bind('email')} type="email" autoComplete="email" placeholder="student@example.com" />
+            </Field>
+          </fieldset>
+
+          <fieldset className="panel panel-divider" id="category" tabIndex={-1}>
+            <legend>2. Competition</legend>
+            <div className="wide">
+              <div className="choice-grid" role="radiogroup" aria-label="Competition category">
+                {CATEGORIES.map((c) => (
+                  <label
+                    key={c.id}
+                    className={`choice${form.category === c.id ? ' active' : ''}`}
+                    data-silk={c.id}
+                  >
+                    <input
+                      type="radio"
+                      name="category"
+                      value={c.id}
+                      checked={form.category === c.id}
+                      onChange={() => onCategoryChange(c.id)}
+                    />
+                    <strong>{c.title}</strong>
+                    <span>{categoryFeeSummary(c)}</span>
+                  </label>
+                ))}
+              </div>
+              {errors.category && <p className="error" id="category-error">{errors.category}</p>}
             </div>
+
             {category && (
-              <div className="category-hint">
-                <strong>{category.title}</strong> ({categoryModeLabel(category)}) — {category.text}
+              <div className="wide">
+                <div className="field">
+                  <span id="entry-type-label" className="field-label">
+                    Entry Type <span className="req" aria-hidden="true">*</span>
+                  </span>
+                  <div className="segmented" role="radiogroup" aria-labelledby="entry-type-label">
+                    <label className={`seg-option${entryType === 'individual' ? ' active' : ''}${isPair ? ' disabled' : ''}`}>
+                      <input
+                        type="radio"
+                        name="entryType"
+                        value="individual"
+                        checked={entryType === 'individual'}
+                        disabled={isPair}
+                        onChange={() => onEntryTypeChange('individual')}
+                      />
+                      Solo · ₹{FEES.solo}
+                    </label>
+                    <label className={`seg-option${entryType === 'team' ? ' active' : ''}${isIndividualOnly ? ' disabled' : ''}`}>
+                      <input
+                        type="radio"
+                        name="entryType"
+                        value="team"
+                        checked={entryType === 'team'}
+                        disabled={isIndividualOnly}
+                        onChange={() => onEntryTypeChange('team')}
+                      />
+                      {isPair ? `Couple (2) · ₹${FEES.couple}` : `Group (${FEES.groupMin}–${FEES.groupMax}) · ₹${FEES.groupPerHead}/head`}
+                    </label>
+                  </div>
+                </div>
               </div>
             )}
-          </div>
 
-          <div className="wide">
-            <div className="field">
-              <span id="entry-type-label" className="field-label">
-                Individual / Team <span className="req" aria-hidden="true">*</span>
-              </span>
-              <div className="segmented" role="radiogroup" aria-labelledby="entry-type-label">
-                <label className={`seg-option${entryType === 'individual' ? ' active' : ''}${isPair ? ' disabled' : ''}`}>
-                  <input
-                    type="radio"
-                    name="entryType"
-                    value="individual"
-                    checked={entryType === 'individual'}
-                    disabled={isPair}
-                    onChange={() => onEntryTypeChange('individual')}
-                  />
-                  Individual / Solo (₹{FEES.solo})
-                </label>
-                <label className={`seg-option${entryType === 'team' ? ' active' : ''}${isIndividualOnly ? ' disabled' : ''}`}>
-                  <input
-                    type="radio"
-                    name="entryType"
-                    value="team"
-                    checked={entryType === 'team'}
-                    disabled={isIndividualOnly}
-                    onChange={() => onEntryTypeChange('team')}
-                  />
-                  {isPair ? `Couple (2) · ₹${FEES.couple}` : `Group (${FEES.groupMin}–${FEES.groupMax}) · ₹${FEES.groupPerHead}/head`}
-                </label>
-              </div>
+            {showMembers && (
+              <fieldset
+                className="wide"
+                id="members"
+                tabIndex={-1}
+                aria-describedby={errors.members ? 'members-error' : undefined}
+              >
+                <legend>
+                  {isPair
+                    ? 'Partner’s Name (Couple · ₹700 total)'
+                    : `Other Group Members (${minOtherMembers}–${category.max - 1} names, excluding you)`}
+                </legend>
+                {form.members.map((m, i) => (
+                  <div className="member" key={i}>
+                    <span className="member-label">{isPair ? '★' : `${i + 1}.`}</span>
+                    <input
+                      id={`member-input-${i}`}
+                      aria-label={isPair ? 'Partner name' : `Team member ${i + 1} name`}
+                      value={m}
+                      maxLength={80}
+                      placeholder={isPair ? 'Enter partner’s full name' : `Member ${i + 1} full name`}
+                      onChange={(e) => set('members', form.members.map((x, j) => (j === i ? e.target.value : x)))}
+                    />
+                    {!isPair && form.members.length > minOtherMembers && (
+                      <button type="button" className="btn ghost small" onClick={() => removeMember(i)}>
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                ))}
+                {!isPair && category && form.members.length + 1 < category.max && (
+                  <button
+                    ref={addMemberRef}
+                    type="button"
+                    className="btn ghost small"
+                    onClick={() => set('members', [...form.members, ''])}
+                  >
+                    + Add Member (₹{FEES.groupPerHead} extra)
+                  </button>
+                )}
+                {errors.members && <p className="error" id="members-error">{errors.members}</p>}
+              </fieldset>
+            )}
+          </fieldset>
+
+          <fieldset className="panel panel-divider">
+            <legend>3. Payment &amp; Confirm</legend>
+            <div className="wide">
+              <PaymentDetailsCard fee={liveFee} />
             </div>
-          </div>
+            <div className="wide">
+              <p className="hint" style={{ fontSize: '0.94rem' }}>
+                Paid already? Enter your Transaction ID / UTR or upload the screenshot below. Otherwise you can complete verification with SAC later.
+              </p>
+            </div>
+            <div className="wide">
+              <Field id="transactionId" label="Transaction ID / UTR (optional if paying later)" error={errors.transactionId}>
+                <input
+                  {...bind('transactionId')}
+                  maxLength={60}
+                  placeholder="Enter UPI / NEFT / bank reference"
+                  style={{ textTransform: 'uppercase' }}
+                />
+              </Field>
+            </div>
+            <div className="wide">
+              <PaymentProofUpload
+                value={paymentProof}
+                onChange={setPaymentProof}
+                disabled={status.type === 'sending'}
+              />
+            </div>
 
-          {showMembers && (
-            <fieldset
-              className="wide"
-              id="members"
-              tabIndex={-1}
-              aria-describedby={errors.members ? 'members-error' : undefined}
-            >
-              <legend>
-                {isPair
-                  ? 'Partner’s Name (excluding you · Couple ₹700)'
-                  : `Group Members’ Names (excluding you · ${minOtherMembers}–${category.max - 1} more = ${category.teamMin || FEES.groupMin}–${category.max} total)`}
-              </legend>
-              {form.members.map((m, i) => (
-                <div className="member" key={i}>
-                  <span className="member-label">{isPair ? '★' : `${i + 1}.`}</span>
-                  <input
-                    id={`member-input-${i}`}
-                    aria-label={isPair ? 'Partner name' : `Team member ${i + 1} name`}
-                    value={m}
-                    maxLength={80}
-                    placeholder={isPair ? 'Enter partner’s full name' : `Member ${i + 1} full name`}
-                    onChange={(e) => set('members', form.members.map((x, j) => (j === i ? e.target.value : x)))}
+            <div className="wide">
+              <details className="notes-disclosure">
+                <summary>Add costume theme or music notes (optional)</summary>
+                <div className="field" style={{ marginTop: '0.65rem' }}>
+                  <label htmlFor="notes" className="sr-only">Costume theme or music notes</label>
+                  <textarea
+                    {...bind('notes')}
+                    rows={3}
+                    maxLength={500}
+                    placeholder="Share your represented region, theme, or stage cue notes."
                   />
-                  {!isPair && form.members.length > minOtherMembers && (
-                    <button
-                      type="button"
-                      className="btn ghost small"
-                      onClick={() => removeMember(i)}
-                    >
-                      Remove
-                    </button>
-                  )}
+                  <div className="char-count">{form.notes.length} / 500</div>
                 </div>
-              ))}
-              {!isPair && category && form.members.length + 1 < category.max && (
-                <button
-                  ref={addMemberRef}
-                  type="button"
-                  className="btn ghost small"
-                  onClick={() => set('members', [...form.members, ''])}
-                >
-                  + Add Member (₹{FEES.groupPerHead} extra)
-                </button>
+              </details>
+            </div>
+
+            <div className="wide">
+              <label className="check">
+                <input
+                  id="consent"
+                  type="checkbox"
+                  checked={form.consent}
+                  aria-invalid={Boolean(errors.consent)}
+                  aria-describedby={errors.consent ? 'consent-error' : undefined}
+                  onChange={(e) => set('consent', e.target.checked)}
+                />
+                <span>
+                  I have read the <Link to="/categories">UTSAV 2027 rules &amp; regulations</Link> and agree that SAC may use these details to coordinate the event.
+                  <span className="req" aria-hidden="true">*</span>
+                </span>
+              </label>
+              {errors.consent && <p className="error" id="consent-error">{errors.consent}</p>}
+            </div>
+          </fieldset>
+
+          <div className="form-nav">
+            <div className="form-nav-fee" style={{ textAlign: 'left' }}>
+              {liveFee ? (
+                <>
+                  <span>{liveFee.label}</span><br />
+                  <strong>{formatINR(liveFee.amount)}</strong>
+                </>
+              ) : (
+                <span>Select a category to see fee</span>
               )}
-              {errors.members && <p className="error" id="members-error">{errors.members}</p>}
-            </fieldset>
-          )}
-
-          <p className="form-section-title">3. Payment Details</p>
-
-          <div className="wide">
-            <PaymentDetailsCard fee={liveFee} />
-          </div>
-
-          <div className="wide">
-            <Field id="transactionId" label="Transaction ID / UTR Reference (optional, if paid)">
-              <input
-                {...bind('transactionId')}
-                maxLength={60}
-                placeholder="Enter UPI / NEFT / bank transaction reference"
-                style={{ textTransform: 'uppercase' }}
-              />
-            </Field>
-          </div>
-
-          <p className="form-section-title">4. Notes &amp; Declaration</p>
-
-          <div className="wide">
-            <Field id="notes" label="State / Region, Theme, or Music Notes (optional)">
-              <textarea
-                {...bind('notes')}
-                rows={3}
-                maxLength={500}
-                placeholder="Share your costume theme, represented region, or performance notes if helpful."
-              />
-              <div className="char-count">{form.notes.length} / 500</div>
-            </Field>
-          </div>
-
-          <div className="wide">
-            <label className="check">
-              <input
-                id="consent"
-                type="checkbox"
-                checked={form.consent}
-                aria-invalid={Boolean(errors.consent)}
-                aria-describedby={errors.consent ? 'consent-error' : undefined}
-                onChange={(e) => set('consent', e.target.checked)}
-              />
-              <span>
-                I have read the <Link to="/categories">UTSAV 2027 rules &amp; regulations</Link> and agree that the Student Affairs Council (SAC) may use these details to coordinate the event, briefings, and rehearsals.
-              </span>
-            </label>
-            {errors.consent && <p className="error" id="consent-error">{errors.consent}</p>}
-          </div>
-
-          <div className="wide center" style={{ marginTop: '0.5rem' }}>
+            </div>
             <button type="submit" className="btn" disabled={status.type === 'sending'}>
               {status.type === 'sending' ? 'Submitting…' : 'Submit Registration'}
             </button>
+          </div>
+          {status.message && (
             <p
               role={status.type === 'error' ? 'alert' : 'status'}
               className={`status-msg${status.type === 'error' ? ' error' : ''}`}
             >
               {status.message}
             </p>
-          </div>
+          )}
         </form>
 
-        <aside className="card reg-preview no-print" aria-label="Live entry summary">
-          <CornerFiligree />
-          <div className="preview-head">
-            <span>Live Entry Preview</span>
-            {category ? <CategoryIcon id={category.id} size={20} /> : <LotusMark size={18} />}
-          </div>
-
-          <dl className="preview-list">
-            <div>
-              <dt>Participant</dt>
-              <dd>{form.name.trim() || <span className="meta">Your name here</span>}</dd>
-            </div>
-            <div>
-              <dt>Register No. / Dept</dt>
-              <dd>
-                {form.registerNo.trim() ? form.registerNo.toUpperCase() : '—'}
-                {form.department ? ` · ${form.department}` : ''}
-                {form.year ? ` (Yr ${form.year})` : ''}
-              </dd>
-            </div>
-            <div>
-              <dt>Category</dt>
-              <dd>{category ? category.title : <span className="meta">Choose a category</span>}</dd>
-            </div>
-            <div>
-              <dt>Participation</dt>
-              <dd>
-                <span className={`badge ${entryType === 'team' ? 'pair' : 'individual'}`}>
-                  {entryType === 'team'
-                    ? (filledMembers.length > 0 ? `Team · ${1 + filledMembers.length} total` : 'Team · Add members')
-                    : 'Individual'}
-                </span>
-              </dd>
-            </div>
-            <div>
-              <dt>Event Date</dt>
-              <dd>{EVENT.dateLabel}</dd>
-            </div>
-            {liveFee && (
+        <aside className="reg-aside no-print" aria-label="Entry summary">
+          <div className="mini-pass" data-silk={category?.id || undefined}>
+            {category && <CategoryIcon id={category.id} size={24} />}
+            <h2>{category ? category.title : 'Your Entry Pass'}</h2>
+            <dl>
               <div>
-                <dt>Estimated Fee</dt>
-                <dd style={{ color: 'var(--gold-bright)', fontSize: '1.15rem' }}>
-                  {formatINR(liveFee.amount)} <span className="meta" style={{ fontSize: '0.78rem', fontWeight: 400 }}>({liveFee.formula})</span>
+                <dt>Participant</dt>
+                <dd>{form.name.trim() || '—'}</dd>
+              </div>
+              <div>
+                <dt>Dept &amp; Year</dt>
+                <dd>
+                  {form.department || '—'}
+                  {form.year ? ` · Yr ${form.year}` : ''}
                 </dd>
               </div>
-            )}
-          </dl>
-
-          <div className="preview-meter">
-            <div className="bar-head" style={{ fontSize: '0.8rem', marginBottom: '0.35rem' }}>
-              <span>Form Completion</span>
-              <span>{completionPct}%</span>
-            </div>
-            <div className="bar-track">
-              <div className="bar-fill" style={{ width: `${completionPct}%` }} />
-            </div>
+              <div>
+                <dt>Entry</dt>
+                <dd>
+                  {showMembers
+                    ? `${isPair ? 'Couple' : 'Group'} (${filledMembers.length + 1} named)`
+                    : 'Solo (1)'}
+                </dd>
+              </div>
+              <div>
+                <dt>Fee</dt>
+                <dd className="big">{liveFee ? formatINR(liveFee.amount) : '—'}</dd>
+              </div>
+              <div>
+                <dt>Event Date</dt>
+                <dd>{EVENT.dateLabel}</dd>
+              </div>
+            </dl>
           </div>
         </aside>
       </div>

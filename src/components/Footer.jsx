@@ -23,7 +23,7 @@ export default function Footer() {
             <li><Link to="/">Home</Link></li>
             <li><Link to="/categories">Categories &amp; Rules</Link></li>
             <li><Link to="/schedule">Schedule</Link></li>
-            <li><Link to="/gallery">Gallery</Link></li>
+            <li><Link to="/gallery">Posters &amp; QR</Link></li>
           </ul>
         </div>
         <div>
@@ -31,7 +31,6 @@ export default function Footer() {
           <ul>
             <li><Link to="/register">Register Now</Link></li>
             <li><Link to="/contact">FAQ &amp; Contact</Link></li>
-            <li><Link to="/admin">Organiser Login</Link></li>
           </ul>
         </div>
       </div>

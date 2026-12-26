@@ -1,17 +1,14 @@
-import { LotusMark } from './Ornament.jsx'
-import Reveal from './Reveal.jsx'
-
 export default function Section({ id, title, intro, level = 2, className = '', children }) {
-  const Heading = `h${level}`
+  const Heading = level === 1 ? 'h1' : 'h2'
+  const topClass = level === 1 ? ' page-top' : ''
   return (
-    <section id={id} className={`section${className ? ` ${className}` : ''}`}>
-      <Reveal>
-        <Heading className="title">{title}</Heading>
-        <div className="divider" aria-hidden="true">
-          <LotusMark size={22} />
-        </div>
-        {intro && <p className="intro">{intro}</p>}
-      </Reveal>
+    <section id={id} className={`section${topClass}${className ? ` ${className}` : ''}`}>
+      {(title || intro) && (
+        <header className="section-head">
+          {title && <Heading className="title">{title}</Heading>}
+          {intro && <p className="intro">{intro}</p>}
+        </header>
+      )}
       {children}
     </section>
   )

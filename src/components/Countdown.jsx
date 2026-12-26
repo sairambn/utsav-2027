@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
-import { LotusMark } from './Ornament.jsx'
 
 export default function Countdown({ date, label }) {
   const [now, setNow] = useState(() => Date.now())
+  const target = date ? Date.parse(date) : Number.NaN
+  const finished = !Number.isNaN(target) && now >= target
 
   useEffect(() => {
-    if (!date) return undefined
+    if (!date || Number.isNaN(target) || finished) return undefined
     const id = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(id)
-  }, [date])
+  }, [date, target, finished])
 
   if (!date) {
     return (
@@ -18,16 +19,14 @@ export default function Countdown({ date, label }) {
     )
   }
 
-  const target = Date.parse(date)
   if (Number.isNaN(target)) return null
 
   const totalSeconds = Math.max(0, Math.floor((target - now) / 1000))
-
   if (totalSeconds === 0) {
+    const concluded = now >= target + 86_400_000
     return (
       <div className="countdown-dock">
-        {label && <p className="countdown-label"><LotusMark size={14} /> {label}</p>}
-        <p className="soon">The Show Is On</p>
+        <p className="soon">{concluded ? 'Thank You for Celebrating With Us' : 'The Show Is On'}</p>
       </div>
     )
   }
@@ -40,15 +39,9 @@ export default function Countdown({ date, label }) {
   ]
 
   return (
-    <div className="countdown-dock" aria-label={label || 'Countdown to event'}>
-      {label && (
-        <p className="countdown-label">
-          <LotusMark size={14} />
-          <span>{label}</span>
-          <LotusMark size={14} />
-        </p>
-      )}
-      <div className="countdown" role="timer" aria-live="off">
+    <div className="countdown-dock">
+      {label && <p className="countdown-label">{label}</p>}
+      <div className="countdown" role="timer" aria-live="off" aria-label={label || 'Countdown to event'}>
         {parts.map(([unit, value]) => (
           <div key={unit}>
             <strong>{String(value).padStart(2, '0')}</strong>

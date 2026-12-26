@@ -2,21 +2,22 @@ import { Link, useLocation } from 'react-router-dom'
 import { useScrollThreshold } from '../hooks/useScrollThreshold.js'
 import { EVENT } from '../data/event.js'
 
-/** Subtle floating mobile action pill for effortless one-tap registration. */
+/** Floating mobile registration bar shown once scrolled past the opening hero. */
 export default function StickyCTA() {
   const { pathname } = useLocation()
-  const hiddenRoute = pathname === '/register' || pathname === '/admin'
-  const visible = useScrollThreshold(360, !hiddenRoute)
+  const shown = useScrollThreshold(300)
 
-  if (hiddenRoute || !visible) return null
+  if (!shown || pathname === '/register' || pathname === '/admin') return null
 
   return (
-    <div className="sticky-cta no-print" aria-label="Quick registration">
-      <div className="sticky-cta-meta">
+    <div className="sticky-cta no-print" role="region" aria-label="Quick registration">
+      <div>
         <strong>{EVENT.officialName}</strong>
-        <span>{EVENT.dateLabel}</span>
+        <span>{EVENT.dateLabel} · {EVENT.type}</span>
       </div>
-      <Link to="/register" className="btn small">Register →</Link>
+      <Link to="/register" className="btn small">
+        Register
+      </Link>
     </div>
   )
 }

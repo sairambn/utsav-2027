@@ -1,4 +1,3 @@
-import { CornerFiligree } from './Ornament.jsx'
 import { useClipboard } from '../hooks/useClipboard.js'
 import { FEES, PAYMENT } from '../data/event.js'
 import { formatINR } from '../lib/validation.js'
@@ -11,14 +10,12 @@ const ROWS = [
 
 const ALL_DETAILS = `Account Name: ${PAYMENT.accountName}\nAccount Number: ${PAYMENT.accountNumber}\nIFSC Code: ${PAYMENT.ifsc}`
 
-/** Official UTSAV 2027 bank account details card with live calculated fee + copy pills. */
+/** Official UTSAV 2027 bank account details card with live calculated fee & per-button copy confirmation. */
 export default function PaymentDetailsCard({ fee = null }) {
-  const { copy } = useClipboard(2000)
+  const { copy, copiedKey } = useClipboard(2000)
 
   return (
     <div className="payment-card">
-      <CornerFiligree />
-
       {fee ? (
         <div className="fee-summary-bar" aria-live="polite">
           <div>
@@ -36,16 +33,13 @@ export default function PaymentDetailsCard({ fee = null }) {
       )}
 
       <div className="payment-head">
-        <div className="payment-warning" role="note">
-          <span className="payment-warn-icon" aria-hidden="true">⚠</span>
-          <span>{PAYMENT.warning}</span>
-        </div>
+        <p className="payment-warning" role="note">{PAYMENT.warning}</p>
         <button
           type="button"
           className="payment-copy-all"
-          onClick={() => copy(ALL_DETAILS, 'All bank details copied!', 'Could not copy automatically.')}
+          onClick={() => copy(ALL_DETAILS, 'All bank details copied!', 'Could not copy automatically.', 'all')}
         >
-          ⧉ Copy all
+          {copiedKey === 'all' ? 'Copied ✓' : 'Copy all'}
         </button>
       </div>
 
@@ -59,10 +53,10 @@ export default function PaymentDetailsCard({ fee = null }) {
             <button
               type="button"
               className="payment-copy-btn"
-              onClick={() => copy(row.value, row.toast, 'Could not copy automatically.')}
+              onClick={() => copy(row.value, row.toast, 'Could not copy automatically.', row.key)}
               aria-label={`Copy ${row.label}`}
             >
-              ⧉ Copy
+              {copiedKey === row.key ? 'Copied ✓' : 'Copy'}
             </button>
           </div>
         ))}

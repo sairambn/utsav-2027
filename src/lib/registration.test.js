@@ -102,7 +102,7 @@ describe('isClosed', () => {
 
 describe('submitRegistration', () => {
   it('refuses to pretend success without a server', async () => {
-    await expect(submitRegistration(validSolo, '')).rejects.toThrow('No registration server')
+    await expect(submitRegistration(validSolo, '')).rejects.toThrow('Online registration is not connected')
   })
 
   it('succeeds only on explicit confirmation', async () => {
