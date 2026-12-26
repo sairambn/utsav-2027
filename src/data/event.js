@@ -159,7 +159,11 @@ export const COORDINATOR_GUIDE = [
 export const FAQS = [
   {
     q: 'How do I register and pay?',
-    a: 'All registrations and payment details are submitted exclusively through the official UTSAV 2027 Google Form. Tap any Register button on this website to open it directly.',
+    a: 'All registrations and bank transfer payment details are submitted exclusively through the official UTSAV 2027 Google Form. You’ll need a Google account signed in to upload College ID card(s), payment screenshot, and optional music track.',
+  },
+  {
+    q: 'Who is eligible to participate?',
+    a: 'UTSAV 2027 Ramp Walk is open to JEC and other college students who are currently pursuing a degree. Indian traditional attire is mandatory.',
   },
   {
     q: 'When and where is UTSAV 2027?',
@@ -167,7 +171,7 @@ export const FAQS = [
   },
   {
     q: 'What are the registration fees?',
-    a: 'Solo is ₹350, Couple (2) is ₹700 per pair, and Group (7–9) is ₹200 per head (₹1,400–₹1,800). Payment details are shown inside the official Google Form only.',
+    a: 'Solo is ₹350, Couple (2) is ₹700 per pair, and Group (7–9) is ₹200 per head (₹1,400–₹1,800). Payment is accepted only through bank transfer inside the official Google Form.',
   },
   {
     q: 'What are the six competition categories?',

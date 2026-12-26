@@ -1,55 +1,29 @@
-# UTSAV 2027 — Ramp Walk & Cultural Showcase Website (React + Vite)
+# UTSAV 2027 — Ramp Walk & Cultural Showcase
 
-Official registration and guidelines website for **UTSAV 2027 (29 January 2027)**, presented by the **Student Affairs Council (SAC)**, **Jeppiaar Engineering College (Autonomous)**.
+Official website for **UTSAV 2027 (29 January 2027)**, presented by the **Student Affairs Council (SAC)**, **Jeppiaar Engineering College (Autonomous)**.
 
-## Features
-- Aligned with the official **UTSAV 2027 Participant Registration & Competition Guidelines** PDF:
-  - Event date **29 January 2027** with live countdown
-  - All **6 official competition categories** with interactive filters and category focus tags
-  - **7 official general rules & regulations**
-  - **Department Coordinator instructions** across Categories, Schedule, and Contact pages
-  - Registration form matching all required fields (**Individual / Team** toggle, automatic pair/solo rules, draft auto-save, print-ready confirmation receipt with Reference ID)
-- Upgraded **Organiser Dashboard** (`/#/admin`) with KPI cards, category breakdown chart, multi-filter search, CSV export, print view, and delete controls
-- **Gallery lightbox** with keyboard arrow navigation
-- **Print-ready stylesheets** for guidelines, registration receipts, and organiser tables
-- **Health endpoint** at `/api/health` and automatic SQLite migration for the `entryType` column
+Live site: **https://utsav-2027.vercel.app**
+
+## Key Features
+- **Google Form–Only Registration & Payment:** All registrations, College ID card uploads, optional music tracks, bank transfer details, and payment screenshots are submitted exclusively via the official Google Form configured as `REGISTER_URL` in `src/data/event.js`.
+- **No Sensitive Bank Details on Site:** Bank transfer instructions, UTR entry, and payment screenshots are kept strictly inside the official Google Form.
+- **Official Poster with Crisp Logos & QR:** Features the single official Ramp Walk poster with verified JEC, Educity, and SAC logos and an ISO 4-module Level-H QR code linking to `https://utsav-2027.vercel.app` (`public/posters/UTSAV-2027-Official-Poster.jpg`).
+- **Kanchipuram Silk 3D Hero Walk:** Scroll-driven perspective walk through six silk-themed gates (`src/hero/scene.js`, `src/styles/depth.css`), with full reduced-motion fallback.
+- **Mobile & Desktop Optimized:** Self-hosted `Eczar` and `Mukta` fonts, `>=44px` touch targets, safe-area insets, zero horizontal overflow, print-ready guidelines, and full OpenGraph / Event JSON-LD SEO.
 
 ## Run Locally
-Requires **Node.js 22.13 or newer**.
+Requires **Node.js 22.13+**.
 
 ```bash
 npm install
-cp .env.example .env    # Windows: copy .env.example .env
-# edit .env and set ADMIN_PASSWORD
-npm run dev             # website http://localhost:5173, API on port 3000
+npm run dev:web
 ```
 
-Production:
+Production build:
 
 ```bash
 npm run build
-npm start               # website and API on http://localhost:3000
-```
-
-Tests & single-file preview:
-
-```bash
-npm test
-npx vite build --mode single
 ```
 
 ## Edit Content
-Update `src/data/event.js` when venue, reporting times, registration deadline, fee details, or coordinator contact info are confirmed.
-
-## Deploy (Vercel + Dual Google Sheets Backup)
-For live registrations on Vercel without managing a persistent SQLite host, this repo includes a dual-write Google Apps Script backend in `server/google-apps-script.js` wired to:
-- **Primary (`UTSAV 2027 Responses`):** `1_9554lBJnhNP6UQ7JwAkOfESWLJaV2MIY24kQmKypQY`
-- **Safety Backup (`UTSAV 2027 Backup`):** `1rpignxHdpKOyFr4E_ob9Mz7Vss4z1L2TTVB1vGUyopE`
-
-Steps to activate:
-1. Open **UTSAV 2027 Responses** → **Extensions → Apps Script**, paste `server/google-apps-script.js`, and save.
-2. Run `setupSheets` once to authorize access and initialize styled headers on both sheets.
-3. Click **Deploy → New deployment → Web app** (**Execute as:** Me, **Who has access:** Anyone) and copy the `/exec` URL.
-4. Set `VITE_REGISTRATION_ENDPOINT` to that `/exec` URL in **Vercel → Project Settings → Environment Variables** and redeploy production.
-
-The script mirrors every registration identically to **UTSAV Backup**, logs `Backup Status`, prevents duplicate `(Register No, Category)` entries, exposes a `doGet()` health endpoint, and includes a `syncPrimaryToBackup()` utility to backfill any missed rows.
+Update `src/data/event.js` to change `REGISTER_URL`, event date/venue, fees, rules, schedule, or coordinator contacts.
