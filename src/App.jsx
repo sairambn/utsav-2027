@@ -1,80 +1,74 @@
-import { useRef, useState } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
+import { Routes, Route, useLocation } from 'react-router-dom'
 import Header from './components/Header.jsx'
-import StageHero from './components/StageHero.jsx'
-import Lightbox from './components/Lightbox.jsx'
-import RegisterLink from './components/RegisterLink.jsx'
-import { ELIGIBILITY, POSTER_HD, REGISTRATION_FEES } from './data/event.js'
-import poster from './assets/poster.webp'
+import Footer from './components/Footer.jsx'
+import StickyCTA from './components/StickyCTA.jsx'
+import ErrorBoundary from './components/ErrorBoundary.jsx'
+import PageLoader from './components/PageLoader.jsx'
+import { ScrollProgress } from './components/Ornament.jsx'
+import { ToastProvider } from './context/ToastContext.jsx'
+import { useScrollThreshold } from './hooks/useScrollThreshold.js'
+import { EVENT } from './data/event.js'
+
+import Home from './pages/Home.jsx'
+const Categories = lazy(() => import('./pages/Categories.jsx'))
+const Schedule = lazy(() => import('./pages/Schedule.jsx'))
+const Poster = lazy(() => import('./pages/Gallery.jsx'))
+const Register = lazy(() => import('./pages/Register.jsx'))
+const Contact = lazy(() => import('./pages/Contact.jsx'))
+const NotFound = lazy(() => import('./pages/NotFound.jsx'))
+
+const PAGES = [
+  ['/', Home, 'Ramp Walk'],
+  ['/categories', Categories, 'Categories & Rules'],
+  ['/schedule', Schedule, 'Schedule'],
+  ['/poster', Poster, 'Official Poster'],
+  ['/gallery', Poster, 'Official Poster'],
+  ['/register', Register, 'Register'],
+  ['/contact', Contact, 'FAQ & Contact'],
+]
 
 export default function App() {
-  const [open, setOpen] = useState(false)
-  const posterRef = useRef(null)
+  const { pathname } = useLocation()
+  const showTop = useScrollThreshold(420)
 
-  const scrollToPoster = () => {
-    posterRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    const page = PAGES.find(([path]) => path === pathname)
+    document.title = `${EVENT.officialName} | ${page ? page[2] : 'Page not found'}`
+  }, [pathname])
 
   return (
-    <>
+    <ToastProvider>
+      <ScrollProgress />
+      <button type="button" className="skip" onClick={() => document.getElementById('main')?.focus()}>
+        Skip to content
+      </button>
       <Header />
-      <main>
-        <StageHero onExplore={scrollToPoster} />
-
-        <section className="poster-section" id="poster" ref={posterRef} aria-label="Official poster and details">
-          <div className="layout">
-            <button
-              type="button"
-              className="poster-frame"
-              onClick={() => setOpen(true)}
-              aria-label="Enlarge official poster"
-            >
-              <img
-                src={poster}
-                alt="UTSAV 2K27 Ramp Walk Official Poster"
-                width="960"
-                height="1732"
-                loading="lazy"
-                decoding="async"
-              />
-            </button>
-
-            <div className="details">
-              <div className="info-card">
-                <h2>ELIGIBILITY:</h2>
-                <ul className="elig-list">
-                  {ELIGIBILITY.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="info-card">
-                <h2>REGISTRATION FEES:</h2>
-                <ul className="fee-list">
-                  {REGISTRATION_FEES.map((fee) => (
-                    <li key={fee.label}>{fee.line}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="actions">
-                <RegisterLink className="btn btn-gold">Register</RegisterLink>
-                <a className="btn btn-ghost" href={POSTER_HD} download="UTSAV-2027-Official-Poster.jpg">
-                  Download Poster
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
+      <main id="main" tabIndex={-1}>
+        <div key={pathname} className="page-transition">
+          <ErrorBoundary resetKey={pathname}>
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
+                {PAGES.map(([path, Page]) => <Route key={path} path={path} element={<Page />} />)}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+          </ErrorBoundary>
+        </div>
       </main>
-
-      <Lightbox
-        src={poster}
-        alt="UTSAV 2K27 Ramp Walk Official Poster"
-        downloadHref={POSTER_HD}
-        open={open}
-        onClose={() => setOpen(false)}
-      />
-    </>
+      <Footer />
+      <StickyCTA />
+      {showTop && (
+        <button
+          type="button"
+          className="to-top no-print"
+          aria-label="Back to top"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        >
+          ↑
+        </button>
+      )}
+    </ToastProvider>
   )
 }
