@@ -594,3 +594,9 @@ img, video, canvas, svg { max-width: 100%; }
   .countdown > div { min-width: 0; flex: 1; padding-inline: 0.2rem; }
   .sticky-cta span { font-size: 0.76rem; }
 }
+
+
+/* Mobile brand mark: comfortable thumb-sized home target. */
+@media (max-width: 860px) {
+  .logos { min-height: 44px; align-items: center; }
+}
