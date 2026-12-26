@@ -1,11 +1,11 @@
 /**
  * UTSAV 2027 — Dual Google Sheets Registration Backend (Primary + Safety Backup)
  *
- * Primary ("UTSAV Reponses"): 1GpriTmqshjMBJxPairvp5gSUsBkIca1Q-BP6YkMRhkc
- * Backup  ("UTSAV Backup"):   1JJOJWiWzGuzNZjePpGMABkDkbgDW6Xk18ykP6Gek-d4
+ * Primary ("UTSAV 2027 Responses"): 1_9554lBJnhNP6UQ7JwAkOfESWLJaV2MIY24kQmKypQY
+ * Backup  ("UTSAV 2027 Backup"):    1rpignxHdpKOyFr4E_ob9Mz7Vss4z1L2TTVB1vGUyopE
  *
  * SETUP (takes ~2 minutes):
- * 1. Open "UTSAV Reponses" → Extensions → Apps Script.
+ * 1. Open "UTSAV 2027 Responses" → Extensions → Apps Script.
  * 2. Replace any code in Code.gs with this entire file and click Save.
  * 3. Run `setupSheets` once from the toolbar to authorize access & create headers on BOTH sheets.
  * 4. Click Deploy → New deployment → Type: Web app
@@ -16,8 +16,8 @@
  *    and redeploy production (or pass it in `.env` for local builds).
  */
 
-const PRIMARY_SHEET_ID = '1GpriTmqshjMBJxPairvp5gSUsBkIca1Q-BP6YkMRhkc'
-const BACKUP_SHEET_ID = '1JJOJWiWzGuzNZjePpGMABkDkbgDW6Xk18ykP6Gek-d4'
+const PRIMARY_SHEET_ID = '1_9554lBJnhNP6UQ7JwAkOfESWLJaV2MIY24kQmKypQY'
+const BACKUP_SHEET_ID = '1rpignxHdpKOyFr4E_ob9Mz7Vss4z1L2TTVB1vGUyopE'
 
 const CATEGORIES = {
   'mr-ms-utsav': { title: 'Mr. & Ms. UTSAV', mode: 'individual', max: 1 },
@@ -52,19 +52,25 @@ function getTargetSheet(spreadsheetId) {
   const sheet = ss.getSheets()[0]
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(HEADERS)
-    sheet.setFrozenRows(1)
-    sheet.getRange(1, 1, 1, HEADERS.length)
-      .setFontWeight('bold')
-      .setBackground('#24140a')
-      .setFontColor('#f7dc9a')
+    styleHeaderRow(sheet)
   }
   return sheet
+}
+
+function styleHeaderRow(sheet) {
+  sheet.setFrozenRows(1)
+  sheet.getRange(1, 1, 1, HEADERS.length)
+    .setFontWeight('bold')
+    .setBackground('#24140a')
+    .setFontColor('#f7dc9a')
 }
 
 /** Run once from Apps Script editor to authorize & prepare both sheets. */
 function setupSheets() {
   const primary = getTargetSheet(PRIMARY_SHEET_ID)
   const backup = getTargetSheet(BACKUP_SHEET_ID)
+  styleHeaderRow(primary)
+  styleHeaderRow(backup)
   Logger.log('Primary ready: ' + primary.getParent().getName() + ' (' + primary.getLastRow() + ' rows)')
   Logger.log('Backup ready:  ' + backup.getParent().getName() + ' (' + backup.getLastRow() + ' rows)')
 }

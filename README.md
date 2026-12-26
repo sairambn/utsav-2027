@@ -43,11 +43,11 @@ Update `src/data/event.js` when venue, reporting times, registration deadline, f
 
 ## Deploy (Vercel + Dual Google Sheets Backup)
 For live registrations on Vercel without managing a persistent SQLite host, this repo includes a dual-write Google Apps Script backend in `server/google-apps-script.js` wired to:
-- **Primary (`UTSAV Reponses`):** `1GpriTmqshjMBJxPairvp5gSUsBkIca1Q-BP6YkMRhkc`
-- **Safety Backup (`UTSAV Backup`):** `1JJOJWiWzGuzNZjePpGMABkDkbgDW6Xk18ykP6Gek-d4`
+- **Primary (`UTSAV 2027 Responses`):** `1_9554lBJnhNP6UQ7JwAkOfESWLJaV2MIY24kQmKypQY`
+- **Safety Backup (`UTSAV 2027 Backup`):** `1rpignxHdpKOyFr4E_ob9Mz7Vss4z1L2TTVB1vGUyopE`
 
 Steps to activate:
-1. Open **UTSAV Reponses** → **Extensions → Apps Script**, paste `server/google-apps-script.js`, and save.
+1. Open **UTSAV 2027 Responses** → **Extensions → Apps Script**, paste `server/google-apps-script.js`, and save.
 2. Run `setupSheets` once to authorize access and initialize styled headers on both sheets.
 3. Click **Deploy → New deployment → Web app** (**Execute as:** Me, **Who has access:** Anyone) and copy the `/exec` URL.
 4. Set `VITE_REGISTRATION_ENDPOINT` to that `/exec` URL in **Vercel → Project Settings → Environment Variables** and redeploy production.
