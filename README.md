@@ -47,9 +47,10 @@ For live registrations on Vercel without managing a persistent SQLite host, this
 - **Safety Backup (`UTSAV 2027 Backup`):** `1rpignxHdpKOyFr4E_ob9Mz7Vss4z1L2TTVB1vGUyopE`
 
 Steps to activate:
-1. Open **UTSAV 2027 Responses** → **Extensions → Apps Script**, paste `server/google-apps-script.js`, and save.
-2. Run `setupSheets` once to authorize access and initialize styled headers on both sheets.
-3. Click **Deploy → New deployment → Web app** (**Execute as:** Me, **Who has access:** Anyone) and copy the `/exec` URL.
-4. Set `VITE_REGISTRATION_ENDPOINT` to that `/exec` URL in **Vercel → Project Settings → Environment Variables** and redeploy production.
+1. Open **UTSAV 2027 Responses** → **Extensions → Apps Script**, paste the latest `server/google-apps-script.js`, and save.
+2. Run `setupSheets` to authorize Sheets access and refresh the headers on both sheets.
+3. In Apps Script, click **Deploy → Manage deployments → Edit** (pencil) → **Version: New version** → **Deploy**. The script now also requests Google Drive access so it can save payment screenshots.
+4. On the first successful upload, the script creates a private Drive folder named **UTSAV 2027 Payment Proofs**. Uploaded JPG, PNG, and WEBP screenshots (maximum 5 MB) are saved there; their Drive URLs are recorded in the primary and backup response sheets. Keep the folder restricted to organisers—do not enable public link sharing.
+5. Keep `VITE_REGISTRATION_ENDPOINT` set to the deployed `/exec` URL in **Vercel → Project Settings → Environment Variables**, then redeploy production if the endpoint changed.
 
 The script mirrors every registration identically to **UTSAV Backup**, logs `Backup Status`, prevents duplicate `(Register No, Category)` entries, exposes a `doGet()` health endpoint, and includes a `syncPrimaryToBackup()` utility to backfill any missed rows.
