@@ -1,23 +1,12 @@
-import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { useScrollThreshold } from '../hooks/useScrollThreshold.js'
 import { EVENT } from '../data/event.js'
 
 /** Subtle floating mobile action pill for effortless one-tap registration. */
 export default function StickyCTA() {
   const { pathname } = useLocation()
-  const [visible, setVisible] = useState(false)
   const hiddenRoute = pathname === '/register' || pathname === '/admin'
-
-  useEffect(() => {
-    if (hiddenRoute) {
-      setVisible(false)
-      return undefined
-    }
-    const onScroll = () => setVisible(window.scrollY > 360)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [hiddenRoute])
+  const visible = useScrollThreshold(360, !hiddenRoute)
 
   if (hiddenRoute || !visible) return null
 

@@ -5,14 +5,14 @@ import Section from '../components/Section.jsx'
 import Draft from '../components/Draft.jsx'
 import Reveal from '../components/Reveal.jsx'
 import SpotlightCard from '../components/SpotlightCard.jsx'
+import CategoryCard from '../components/CategoryCard.jsx'
 import {
-  CategoryIcon,
   CornerFiligree,
   LotusMark,
   MarqueeTicker,
   ShimmerEmbers,
 } from '../components/Ornament.jsx'
-import { EVENT, CATEGORIES, WHY_PARTICIPATE, categoryModeLabel } from '../data/event.js'
+import { EVENT, CATEGORIES, WHY_PARTICIPATE } from '../data/event.js'
 import title from '../assets/title.webp'
 import runway from '../assets/runway.jpg'
 import temple from '../assets/temple.webp'
@@ -79,7 +79,7 @@ export default function Home() {
               <img
                 className="runway"
                 src={runway}
-                alt="Photorealistic Indian fashion models walking an outdoor teakwood ramp at sunset beside a Dravidian temple gopuram"
+                alt="Pan-India cultural ramp walk finale featuring models in Tamil Nadu Kanchipuram, Kerala Kasavu, Rajasthani Bandhani, Bengali handloom, Northeast Muga silk, and emerald sherwani on a diya-lit heritage courtyard runway"
               />
             </div>
           </div>
@@ -134,26 +134,7 @@ export default function Home() {
         <div className={`grid${visibleCategories.length === 1 ? ' single-result' : ''}`}>
           {visibleCategories.map((c, idx) => (
             <Reveal key={c.id} delay={(idx % 3) * 80}>
-              <SpotlightCard className="card interactive category-card">
-                <span className="cat-watermark" aria-hidden="true">{c.number}</span>
-                <div className="cat-top">
-                  <span className="cat-icon">
-                    <CategoryIcon id={c.id} size={24} />
-                  </span>
-                  <span className={`badge ${c.mode}`}>{categoryModeLabel(c)}</span>
-                </div>
-                <h3>{c.title}</h3>
-                <p className="meta">{c.text}</p>
-                <div className="chips" aria-label="Presentation focus">
-                  {c.focus.map((tag) => <span className="chip" key={tag}>{tag}</span>)}
-                </div>
-                <div className="cat-footer">
-                  <span className="meta" style={{ fontSize: '0.82rem' }}>Category {c.number}</span>
-                  <Link className="card-link" to={`/register?category=${c.id}`}>
-                    Enter now →
-                  </Link>
-                </div>
-              </SpotlightCard>
+              <CategoryCard category={c} headingLevel={3} ctaLabel="Enter now →" />
             </Reveal>
           ))}
         </div>

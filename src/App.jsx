@@ -1,19 +1,24 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
 import Petals from './components/Petals.jsx'
 import StickyCTA from './components/StickyCTA.jsx'
+import ErrorBoundary from './components/ErrorBoundary.jsx'
+import PageLoader from './components/PageLoader.jsx'
 import { ScrollProgress } from './components/Ornament.jsx'
-import Home from './pages/Home.jsx'
-import Categories from './pages/Categories.jsx'
-import Schedule from './pages/Schedule.jsx'
-import Register from './pages/Register.jsx'
-import Gallery from './pages/Gallery.jsx'
-import Contact from './pages/Contact.jsx'
-import Admin from './pages/Admin.jsx'
-import NotFound from './pages/NotFound.jsx'
+import { ToastProvider } from './context/ToastContext.jsx'
+import { useScrollThreshold } from './hooks/useScrollThreshold.js'
 import { EVENT } from './data/event.js'
+
+const Home = lazy(() => import('./pages/Home.jsx'))
+const Categories = lazy(() => import('./pages/Categories.jsx'))
+const Schedule = lazy(() => import('./pages/Schedule.jsx'))
+const Register = lazy(() => import('./pages/Register.jsx'))
+const Gallery = lazy(() => import('./pages/Gallery.jsx'))
+const Contact = lazy(() => import('./pages/Contact.jsx'))
+const Admin = lazy(() => import('./pages/Admin.jsx'))
+const NotFound = lazy(() => import('./pages/NotFound.jsx'))
 
 const PAGES = [
   ['/', Home, 'Ramp Walk'],
@@ -27,7 +32,7 @@ const PAGES = [
 
 export default function App() {
   const { pathname } = useLocation()
-  const [showTop, setShowTop] = useState(false)
+  const showTop = useScrollThreshold(420)
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -35,15 +40,8 @@ export default function App() {
     document.title = `${EVENT.officialName} | ${page ? page[2] : 'Page not found'}`
   }, [pathname])
 
-  useEffect(() => {
-    const onScroll = () => setShowTop(window.scrollY > 420)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
   return (
-    <>
+    <ToastProvider>
       <ScrollProgress />
       <button type="button" className="skip" onClick={() => document.getElementById('main')?.focus()}>
         Skip to content
@@ -52,10 +50,14 @@ export default function App() {
       <Header />
       <main id="main" tabIndex={-1}>
         <div key={pathname} className="page-transition">
-          <Routes>
-            {PAGES.map(([path, Page]) => <Route key={path} path={path} element={<Page />} />)}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          <ErrorBoundary resetKey={pathname}>
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
+                {PAGES.map(([path, Page]) => <Route key={path} path={path} element={<Page />} />)}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+          </ErrorBoundary>
         </div>
       </main>
       <Footer />
@@ -70,6 +72,6 @@ export default function App() {
           ↑
         </button>
       )}
-    </>
+    </ToastProvider>
   )
 }

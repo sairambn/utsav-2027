@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Section from '../components/Section.jsx'
 import { CategoryIcon, CornerFiligree, LotusMark } from '../components/Ornament.jsx'
+import { useClipboard } from '../hooks/useClipboard.js'
+import { useToast } from '../context/ToastContext.jsx'
 import { CATEGORIES, DEPARTMENTS, EVENT, YEARS, categoryModeLabel } from '../data/event.js'
 import {
   ENDPOINT,
@@ -66,8 +68,9 @@ export default function Register() {
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState({ type: 'idle', message: '' })
   const [receipt, setReceipt] = useState(null)
-  const [copied, setCopied] = useState(false)
   const [confirmClear, setConfirmClear] = useState(false)
+  const { copy, copied } = useClipboard(2000)
+  const { showToast } = useToast()
 
   useEffect(() => {
     const picked = params.get('category')
@@ -162,13 +165,8 @@ export default function Register() {
   })
 
   async function copyRef(refId) {
-    try {
-      await navigator.clipboard.writeText(refId)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      setCopied(false)
-    }
+    const ok = await copy(refId)
+    showToast(ok ? 'Reference ID copied!' : 'Could not copy Reference ID automatically.')
   }
 
   async function onSubmit(e) {

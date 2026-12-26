@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { useScrollThreshold } from '../hooks/useScrollThreshold.js'
 import college from '../assets/logo-college.png'
 import educity from '../assets/logo-educity.png'
 import sac from '../assets/logo-sac.png'
@@ -15,21 +16,15 @@ const LINKS = [
 
 export default function Header() {
   const [open, setOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
+  const scrolled = useScrollThreshold(18)
   const { pathname } = useLocation()
 
   useEffect(() => setOpen(false), [pathname])
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 18)
     const onKey = (e) => { if (e.key === 'Escape') setOpen(false) }
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('keydown', onKey)
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('keydown', onKey)
-    }
+    return () => window.removeEventListener('keydown', onKey)
   }, [])
 
   useEffect(() => {
