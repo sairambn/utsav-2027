@@ -190,7 +190,7 @@ export const CONTACTS = [
   {
     role: 'Faculty Coordinator',
     group: 'faculty',
-    name: 'Mrs. Vidhya',
+    name: 'Dr. Vidhya',
     initials: 'V',
     phone: '+91 98401 87449',
     tel: '+919840187449',
