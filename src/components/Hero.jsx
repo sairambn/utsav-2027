@@ -79,6 +79,7 @@ export default function Hero() {
       const header = document.querySelector('.header')
       const top = header ? Math.round(header.getBoundingClientRect().height) : 66
       root.style.setProperty('--top', `${top}px`)
+      document.documentElement.style.setProperty('--header-h', `${top}px`)
     }
 
     const readScroll = () => {
@@ -212,6 +213,8 @@ export default function Hero() {
     wake()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onResize, { passive: true })
+    window.visualViewport?.addEventListener('resize', onResize, { passive: true })
+    window.addEventListener('orientationchange', onResize, { passive: true })
     window.addEventListener('pointermove', onPointer, { passive: true })
     document.addEventListener('pointerleave', onPointerLeave)
     still.addEventListener?.('change', onResize)
@@ -221,6 +224,8 @@ export default function Hero() {
       document.body.classList.remove('in-walk')
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
+      window.visualViewport?.removeEventListener('resize', onResize)
+      window.removeEventListener('orientationchange', onResize)
       window.removeEventListener('pointermove', onPointer)
       document.removeEventListener('pointerleave', onPointerLeave)
       still.removeEventListener?.('change', onResize)

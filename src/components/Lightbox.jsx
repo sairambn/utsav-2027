@@ -7,6 +7,7 @@ export default function Lightbox({ items, index, onChangeIndex, onClose, downloa
   const isOpen = index !== null && index >= 0 && index < items.length
   const item = isOpen ? items[index] : null
   const downloadMeta = isOpen && downloadForIndex ? downloadForIndex(index) : null
+  const multi = items.length > 1
 
   useEffect(() => {
     const el = ref.current
@@ -34,11 +35,11 @@ export default function Lightbox({ items, index, onChangeIndex, onClose, downloa
   useEffect(() => {
     if (!isOpen) return undefined
     const onKey = (e) => {
-      if (e.key === 'ArrowRight' && !zoomed) {
+      if (multi && e.key === 'ArrowRight' && !zoomed) {
         e.preventDefault()
         onChangeIndex((index + 1) % items.length)
         setZoomed(false)
-      } else if (e.key === 'ArrowLeft' && !zoomed) {
+      } else if (multi && e.key === 'ArrowLeft' && !zoomed) {
         e.preventDefault()
         onChangeIndex((index - 1 + items.length) % items.length)
         setZoomed(false)
@@ -48,7 +49,7 @@ export default function Lightbox({ items, index, onChangeIndex, onClose, downloa
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [isOpen, index, items.length, onChangeIndex, onClose, zoomed])
+  }, [isOpen, multi, index, items.length, onChangeIndex, onClose, zoomed])
 
   const prev = () => { setZoomed(false); onChangeIndex((index - 1 + items.length) % items.length) }
   const next = () => { setZoomed(false); onChangeIndex((index + 1) % items.length) }
@@ -64,9 +65,9 @@ export default function Lightbox({ items, index, onChangeIndex, onClose, downloa
       {item && (
         <div className="lightbox-body">
           <div className="lightbox-top">
-            <div>
+            <div className="lightbox-title">
               <strong>{item.title}</strong>
-              <span className="lightbox-hint"> · {index + 1} / {items.length}</span>
+              {multi && <span className="lightbox-hint"> · {index + 1} / {items.length}</span>}
             </div>
             <button type="button" className="lightbox-close" onClick={onClose} aria-label="Close viewer">
               ✕
@@ -81,9 +82,13 @@ export default function Lightbox({ items, index, onChangeIndex, onClose, downloa
             />
           </div>
           <div className="lightbox-controls">
-            <div style={{ display: 'flex', gap: '0.5rem' }}>
-              <button type="button" className="btn small ghost" onClick={prev} aria-label="Previous image">← Prev</button>
-              <button type="button" className="btn small ghost" onClick={next} aria-label="Next image">Next →</button>
+            <div className="lightbox-btns">
+              {multi && (
+                <>
+                  <button type="button" className="btn small ghost" onClick={prev} aria-label="Previous image">← Prev</button>
+                  <button type="button" className="btn small ghost" onClick={next} aria-label="Next image">Next →</button>
+                </>
+              )}
               <button type="button" className="btn small ghost" aria-pressed={zoomed} onClick={() => setZoomed((z) => !z)}>
                 {zoomed ? 'Fit' : 'Zoom'}
               </button>
@@ -94,7 +99,7 @@ export default function Lightbox({ items, index, onChangeIndex, onClose, downloa
               </a>
             )}
           </div>
-          {items.length > 1 && (
+          {multi && (
             <div className="lightbox-thumbs" role="group" aria-label="Thumbnails">
               {items.map((it, i) => (
                 <button
