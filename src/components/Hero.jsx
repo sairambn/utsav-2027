@@ -53,7 +53,7 @@ export default function Hero() {
     const root = rootRef.current
     if (!root || !window.matchMedia) return undefined
     const stage = root.firstElementChild
-    const still = window.matchMedia('(prefers-reduced-motion: reduce), (max-height: 560px)')
+    const still = window.matchMedia('(prefers-reduced-motion: reduce), (max-height: 480px) and (orientation: landscape)')
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)')
     const floorCtx = floorRef.current?.getContext('2d')
     const petalCtx = petalRef.current?.getContext('2d')

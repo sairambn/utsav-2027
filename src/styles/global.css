@@ -29,7 +29,7 @@
 [data-silk='group'] { --silk-colour: #0c5f59; }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+html { scroll-behavior: smooth; scroll-padding-top: 88px; overflow-x: clip; background: var(--maroon-deep); }
 body {
   margin: 0;
   background: var(--silk);

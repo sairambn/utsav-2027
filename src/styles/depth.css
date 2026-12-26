@@ -213,16 +213,6 @@ body.in-walk .sticky-cta, body.in-walk .to-top { display: none; }
   .walk-arrive .countdown-dock { margin-bottom: 0.65rem; }
 }
 
-/* Reduced motion or very short screens: still poster with countdown kept visible. */
-@media (prefers-reduced-motion: reduce), (max-height: 560px) {
-  .walk { height: auto; }
-  .walk-stage { position: relative; top: 0; height: auto; min-height: 520px; display: flex; flex-direction: column; justify-content: center; gap: 1.5rem; padding: 2.5rem var(--gutter); }
-  .walk-title { position: relative; padding: 0; transform: none; opacity: 1; }
-  .walk-arrive { position: relative; top: 0; visibility: visible; opacity: 1; transform: none; padding: 0; }
-  .walk-veil { opacity: 1; }
-  .gate-panel, .walk-skip, .scroll-cue, .pillar, .curtain, .toran, .walk-petals { display: none; }
-}
-
 @media print {
   .banner { min-height: 0; padding: 0; background: none; color: #000; }
   .banner img, .banner::after { display: none; }
@@ -259,4 +249,24 @@ body.in-walk .sticky-cta, body.in-walk .to-top { display: none; }
   .walk-skip { top: 0.5rem; right: 0.6rem; }
   .walk-arrive h2 { font-size: 1.45rem; }
   .walk-arrive .countdown > div { min-width: 0; flex: 1; }
+}
+
+/* Reduced motion or short landscape screens: keep iconic velvet curtains, garland & pillars framed statically with zero clipping. */
+@media (prefers-reduced-motion: reduce), (max-height: 480px) and (orientation: landscape) {
+  .walk { height: auto; }
+  .walk-stage {
+    position: relative; top: 0; height: auto; min-height: clamp(580px, 88svh, 760px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 1.35rem; padding: clamp(5.2rem, 19vw, 7.2rem) var(--gutter) 2.75rem;
+  }
+  .walk-title { position: relative; inset: auto; padding: 0; transform: none; opacity: 1; z-index: 5; width: 100%; }
+  .walk-title h1 { width: min(640px, 82vw); }
+  .walk-title .actions { width: min(100%, 340px); margin-inline: auto; }
+  .walk-arrive { position: relative; top: auto; left: auto; right: auto; visibility: visible; opacity: 1; transform: none; padding: 0; z-index: 5; }
+  .walk-arrive .btn { display: none; }
+  .walk-veil { opacity: 0.72; }
+  .curtain { transform: none; height: 102%; max-width: 32vw; object-fit: contain; opacity: 0.96; }
+  .toran { transform: translateX(-50%); width: min(720px, 94vw); opacity: 0.96; }
+  .pillar { transform: none; opacity: 0.78; }
+  .gate-panel, .walk-skip, .scroll-cue, .walk-petals { display: none; }
 }
