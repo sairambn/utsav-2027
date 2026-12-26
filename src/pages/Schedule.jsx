@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import Section from '../components/Section.jsx'
 import PageBanner from '../components/PageBanner.jsx'
+import RegisterLink from '../components/RegisterLink.jsx'
 import { useScrollLink } from '../hooks/useScrollLink.js'
 import { COORDINATOR_GUIDE, EVENT, SCHEDULE } from '../data/event.js'
 
@@ -42,7 +43,7 @@ export default function Schedule() {
             {COORDINATOR_GUIDE.map((item) => <li key={item}>{item}</li>)}
           </ul>
           <div className="actions no-print">
-            <Link className="btn" to="/register">Register a participant</Link>
+            <RegisterLink className="btn">Open Google Form</RegisterLink>
             <Link className="btn ghost" to="/categories">See categories</Link>
           </div>
         </Section>

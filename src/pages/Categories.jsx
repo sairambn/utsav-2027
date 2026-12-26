@@ -1,9 +1,8 @@
-import { useCallback, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
 import Section from '../components/Section.jsx'
 import PageBanner from '../components/PageBanner.jsx'
 import CategoryCard from '../components/CategoryCard.jsx'
-import { useClipboard } from '../hooks/useClipboard.js'
+import RegisterLink from '../components/RegisterLink.jsx'
 import {
   CATEGORIES,
   COORDINATOR_GUIDE,
@@ -21,13 +20,7 @@ const FILTERS = [
 
 export default function Categories() {
   const [filter, setFilter] = useState('all')
-  const { copy } = useClipboard()
   const shown = filter === 'all' ? CATEGORIES : CATEGORIES.filter((c) => c.mode === filter)
-
-  const handleCopyLink = useCallback((cat) => {
-    const url = `${EVENT.siteUrl}/#/register?category=${cat.id}`
-    copy(url, `Copied direct link for ${cat.title}!`, 'Could not copy link automatically.')
-  }, [copy])
 
   return (
     <>
@@ -52,12 +45,16 @@ export default function Categories() {
 
         <div className="cat-grid">
           {shown.map((c) => (
-            <CategoryCard key={c.id} category={c} headingLevel={2} onCopyLink={handleCopyLink} />
+            <CategoryCard key={c.id} category={c} headingLevel={2} />
           ))}
         </div>
 
+        <p className="form-only-note">
+          Registration and payment details are submitted <strong>only through the official Google Form</strong>.
+        </p>
+
         <div className="actions center no-print">
-          <Link className="btn" to="/register">Register your entry</Link>
+          <RegisterLink className="btn">Register on Google Form</RegisterLink>
           <button type="button" className="btn ghost" onClick={() => window.print()}>Print guidelines</button>
         </div>
       </section>

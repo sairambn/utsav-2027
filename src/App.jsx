@@ -13,20 +13,19 @@ import { EVENT } from './data/event.js'
 import Home from './pages/Home.jsx'
 const Categories = lazy(() => import('./pages/Categories.jsx'))
 const Schedule = lazy(() => import('./pages/Schedule.jsx'))
+const Poster = lazy(() => import('./pages/Gallery.jsx'))
 const Register = lazy(() => import('./pages/Register.jsx'))
-const Gallery = lazy(() => import('./pages/Gallery.jsx'))
 const Contact = lazy(() => import('./pages/Contact.jsx'))
-const Admin = lazy(() => import('./pages/Admin.jsx'))
 const NotFound = lazy(() => import('./pages/NotFound.jsx'))
 
 const PAGES = [
   ['/', Home, 'Ramp Walk'],
   ['/categories', Categories, 'Categories & Rules'],
   ['/schedule', Schedule, 'Schedule'],
+  ['/poster', Poster, 'Official Poster'],
+  ['/gallery', Poster, 'Official Poster'],
   ['/register', Register, 'Register'],
-  ['/gallery', Gallery, 'Posters & QR'],
   ['/contact', Contact, 'FAQ & Contact'],
-  ['/admin', Admin, 'Organisers'],
 ]
 
 export default function App() {
@@ -37,18 +36,6 @@ export default function App() {
     window.scrollTo(0, 0)
     const page = PAGES.find(([path]) => path === pathname)
     document.title = `${EVENT.officialName} | ${page ? page[2] : 'Page not found'}`
-
-    let robots = document.querySelector('meta[name="robots"]')
-    if (pathname === '/admin') {
-      if (!robots) {
-        robots = document.createElement('meta')
-        robots.name = 'robots'
-        document.head.appendChild(robots)
-      }
-      robots.content = 'noindex, nofollow'
-    } else if (robots) {
-      robots.remove()
-    }
   }, [pathname])
 
   return (
@@ -72,7 +59,7 @@ export default function App() {
       </main>
       <Footer />
       <StickyCTA />
-      {showTop && pathname !== '/register' && (
+      {showTop && (
         <button
           type="button"
           className="to-top no-print"

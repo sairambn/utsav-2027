@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { Link } from 'react-router-dom'
+import RegisterLink from './RegisterLink.jsx'
 import { categoryFeeSummary } from '../data/event.js'
 import { PROPS } from '../data/props.js'
 
@@ -9,8 +9,8 @@ export const ENTRY_LABEL = {
   both: 'Solo or group (7–9)',
 }
 
-/** One competition row styled like a printed Kanchipuram programme listing. */
-const CategoryCard = memo(function CategoryCard({ category, headingLevel = 3, onCopyLink }) {
+/** One competition row styled like a refined Kanchipuram printed programme. */
+const CategoryCard = memo(function CategoryCard({ category, headingLevel = 3 }) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
   return (
     <article className="cat-card" data-silk={category.id}>
@@ -18,7 +18,10 @@ const CategoryCard = memo(function CategoryCard({ category, headingLevel = 3, on
         <div className="cat-prop">
           <img src={PROPS[category.id]} alt="" width="112" height="112" loading="lazy" decoding="async" />
         </div>
-        <Heading>{category.title}</Heading>
+        <div>
+          <span className="cat-num">{category.number}</span>
+          <Heading>{category.title}</Heading>
+        </div>
       </div>
       <div className="cat-body">
         <p>{category.text}</p>
@@ -27,14 +30,9 @@ const CategoryCard = memo(function CategoryCard({ category, headingLevel = 3, on
           <div><dt>Fee</dt><dd>{categoryFeeSummary(category)}</dd></div>
         </dl>
         <div className="cat-footer no-print">
-          <Link className="btn small" to={`/register?category=${category.id}`} aria-label={`Register for ${category.title}`}>
+          <RegisterLink className="btn small" aria-label={`Register for ${category.title} on Google Form`}>
             Register
-          </Link>
-          {onCopyLink && (
-            <button type="button" className="link-btn" onClick={() => onCopyLink(category)}>
-              Copy link
-            </button>
-          )}
+          </RegisterLink>
         </div>
       </div>
     </article>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useScrollThreshold } from '../hooks/useScrollThreshold.js'
+import RegisterLink from './RegisterLink.jsx'
 import college from '../assets/logo-college.webp'
 import educity from '../assets/logo-educity.webp'
 import sac from '../assets/logo-sac.webp'
@@ -10,7 +11,7 @@ const LINKS = [
   ['/', 'Home'],
   ['/categories', 'Categories'],
   ['/schedule', 'Schedule'],
-  ['/gallery', 'Gallery'],
+  ['/poster', 'Poster'],
   ['/contact', 'Contact'],
 ]
 
@@ -31,8 +32,7 @@ export default function Header() {
     const footer = document.querySelector('.footer')
     main?.setAttribute('inert', '')
     footer?.setAttribute('inert', '')
-    const firstLink = navRef.current?.querySelector('a')
-    firstLink?.focus()
+    navRef.current?.querySelector('a')?.focus()
 
     const onKey = (e) => {
       if (e.key === 'Escape') {
@@ -61,7 +61,7 @@ export default function Header() {
           <Link to="/" className="logos" aria-label={`${EVENT.officialName} home`}>
             <img src={college} alt="Jeppiaar Engineering College" width="150" height="44" />
             <span className="logo-sep" aria-hidden="true" />
-            <img src={educity} alt="Jeppiaar Educity" className="educity-logo" width="35" height="44" />
+            <img src={educity} alt="Jeppiaar Educity" width="35" height="44" />
             <span className="logo-sep" aria-hidden="true" />
             <img src={sac} alt="Student Affairs Council" width="39" height="44" />
           </Link>
@@ -81,9 +81,9 @@ export default function Header() {
                 {label}
               </NavLink>
             ))}
-            <Link to="/register" className="btn small" onClick={() => setOpen(false)}>
+            <RegisterLink className="btn small" onClick={() => setOpen(false)}>
               Register
-            </Link>
+            </RegisterLink>
             <span className="nav-mobile-meta">
               {EVENT.officialName} · {EVENT.dateLabel}
             </span>

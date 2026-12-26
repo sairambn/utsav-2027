@@ -1,23 +1,21 @@
-import { Link, useLocation } from 'react-router-dom'
 import { useScrollThreshold } from '../hooks/useScrollThreshold.js'
+import RegisterLink from './RegisterLink.jsx'
 import { EVENT } from '../data/event.js'
 
-/** Floating mobile registration bar shown once scrolled past the opening hero. */
+/** Floating mobile registration bar opening the official Google Form. */
 export default function StickyCTA() {
-  const { pathname } = useLocation()
   const shown = useScrollThreshold(300)
-
-  if (!shown || pathname === '/register' || pathname === '/admin') return null
+  if (!shown) return null
 
   return (
     <div className="sticky-cta no-print" role="region" aria-label="Quick registration">
       <div>
         <strong>{EVENT.officialName}</strong>
-        <span>{EVENT.dateLabel} · {EVENT.type}</span>
+        <span>{EVENT.dateLabel} · Official Form</span>
       </div>
-      <Link to="/register" className="btn small">
+      <RegisterLink className="btn small">
         Register
-      </Link>
+      </RegisterLink>
     </div>
   )
 }

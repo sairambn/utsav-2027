@@ -1,6 +1,9 @@
-// Official event content for UTSAV 2027, aligned with the Student Affairs Council (SAC)
-// Participant Registration & Competition Guidelines.
-// Edit this file to update dates, venue, deadlines, coordinator contacts, or schedule times.
+// Official event content for UTSAV 2027 — Student Affairs Council (SAC),
+// Jeppiaar Engineering College (Autonomous).
+// All registrations & payment details are collected ONLY via the official Google Form.
+
+export const REGISTER_URL =
+  'https://docs.google.com/forms/d/e/1FAIpQLSdLPnsF_1vUbPYxQnHyQCC4bGCOGrlBzc4IdCOfocss_o_TCQ/viewform'
 
 export const EVENT = {
   name: 'Utsav 2K27',
@@ -18,8 +21,6 @@ export const EVENT = {
   timeLabel: 'To be announced by SAC',
   venue: null,
   registrationOpen: true,
-  registrationDeadline: null,
-  deadlineLabel: 'To be announced by SAC',
   feeLabel: 'Solo ₹350 · Couple ₹700 · Group (7–9) ₹200/head',
 }
 
@@ -31,13 +32,6 @@ export const FEES = {
   groupMax: 9,
 }
 
-export const PAYMENT = {
-  warning: 'Kindly verify the official bank details before making your payment.',
-  accountName: 'JEPPIAAR ENGINEERING COLLEGE STUDENT AND STAFF DEVELOPMENT',
-  accountNumber: '6446067668',
-  ifsc: 'IDIB000J037',
-}
-
 // mode: 'individual' (1 only), 'pair' (exact 2), 'both' (solo 1 OR group of 7–9)
 export const CATEGORIES = [
   {
@@ -45,7 +39,6 @@ export const CATEGORIES = [
     number: '01',
     title: 'Mr. & Ms. UTSAV',
     text: 'Individual participation celebrating confidence, personality and traditional presentation.',
-    focus: ['Confidence', 'Personality', 'Traditional presentation'],
     mode: 'individual',
     min: 1,
     max: 1,
@@ -55,7 +48,6 @@ export const CATEGORIES = [
     number: '02',
     title: 'Traditional Ramp Walk',
     text: 'Graceful traditional attire, commanding stage presence and polished walking style.',
-    focus: ['Traditional attire', 'Stage presence', 'Walking style'],
     mode: 'both',
     min: 1,
     teamMin: 7,
@@ -66,7 +58,6 @@ export const CATEGORIES = [
     number: '03',
     title: 'Ethnic Fashion Show',
     text: 'Creative ethnic silhouettes, thoughtful styling and coordinated stage presentation.',
-    focus: ['Creative ethnic outfits', 'Coordinated presentation', 'Styling'],
     mode: 'both',
     min: 1,
     teamMin: 7,
@@ -77,7 +68,6 @@ export const CATEGORIES = [
     number: '04',
     title: 'Best Traditional Couple',
     text: 'One pair in harmonious traditional attire showcasing chemistry and coordination.',
-    focus: ['Traditional attire', 'Pair coordination', 'Presentation'],
     mode: 'pair',
     min: 2,
     max: 2,
@@ -87,7 +77,6 @@ export const CATEGORIES = [
     number: '05',
     title: 'Cultural Costume Competition',
     text: 'Represent an Indian state, region or heritage identity through authentic costume.',
-    focus: ['State or region authenticity', 'Costume craftsmanship', 'Cultural identity'],
     mode: 'both',
     min: 1,
     teamMin: 7,
@@ -98,7 +87,6 @@ export const CATEGORIES = [
     number: '06',
     title: 'Regional Traditional Showcase',
     text: 'Bring regional traditions, folk dance or customs alive on the main stage.',
-    focus: ['Regional culture & customs', 'Traditional dance / portrayal', 'Storytelling'],
     mode: 'both',
     min: 1,
     teamMin: 7,
@@ -114,7 +102,7 @@ export const WHY_PARTICIPATE = [
 ]
 
 export const RULES = [
-  'Registration must be completed within the deadline announced by the SAC team.',
+  'Registration and payment must be completed through the official Google Form within the deadline announced by SAC.',
   'Participants must report to the venue at the time communicated by the organisers.',
   'Traditional and culturally appropriate costumes are encouraged.',
   'Vulgarity or inappropriate performances, costumes or content are strictly prohibited.',
@@ -136,7 +124,7 @@ export const SCHEDULE = [
     status: 'Open',
     title: 'Registration & Department Outreach',
     date: 'Now Open',
-    text: 'Students across all departments register online or coordinate with their department representatives.',
+    text: 'Register and submit payment details exclusively through the official Google Form.',
   },
   {
     step: '02',
@@ -162,32 +150,32 @@ export const SCHEDULE = [
 ]
 
 export const COORDINATOR_GUIDE = [
-  'Circulate the UTSAV 2027 announcement to students across all years in your department.',
+  'Circulate the official UTSAV 2027 poster and Google Form link across all years in your department.',
   'Encourage maximum participation across all six competition categories.',
-  'Identify interested students and submit their complete participant details to SAC within the deadline.',
+  'Remind students that payment details and proof are submitted only inside the official Google Form.',
   'Nominate a student coordinator from your department for registration and rehearsal coordination.',
 ]
 
 export const FAQS = [
   {
+    q: 'How do I register and pay?',
+    a: 'All registrations and payment details are submitted exclusively through the official UTSAV 2027 Google Form. Tap any Register button on this website to open it directly.',
+  },
+  {
     q: 'When and where is UTSAV 2027?',
     a: 'UTSAV 2027 is scheduled for 29 January 2027. The exact venue and reporting time will be communicated by the Student Affairs Council (SAC).',
+  },
+  {
+    q: 'What are the registration fees?',
+    a: 'Solo is ₹350, Couple (2) is ₹700 per pair, and Group (7–9) is ₹200 per head (₹1,400–₹1,800). Payment details are shown inside the official Google Form only.',
   },
   {
     q: 'What are the six competition categories?',
     a: 'Mr. & Ms. UTSAV, Traditional Ramp Walk, Ethnic Fashion Show, Best Traditional Couple, Cultural Costume Competition and Regional Traditional Showcase.',
   },
   {
-    q: 'How do I register for a category?',
-    a: 'Register directly on this website using the Register page — you’ll get an instant digital entry pass with a Reference ID. You can also coordinate through your department representative.',
-  },
-  {
     q: 'Can I participate individually or as a group?',
     a: 'Mr. & Ms. UTSAV is strictly Solo (1) and Best Traditional Couple is one Pair (2). The other four categories accept either Solo (1) or Group (7–9 participants, including the team leader).',
-  },
-  {
-    q: 'What is the registration fee and how do I pay?',
-    a: 'Solo is ₹350, Couple (2) is ₹700 per pair, and Group (7–9) is ₹200 per head (₹1,400–₹1,800). Official bank details with one-click copy buttons and optional screenshot upload appear on the Register page.',
   },
   {
     q: 'What costume rules apply?',
@@ -241,28 +229,6 @@ export const CONTACTS = [
     whatsapp: '918438767107',
   },
 ]
-
-export const DEPARTMENTS = [
-  'CSE',
-  'IT',
-  'AI & DS',
-  'CSBS',
-  'ECE',
-  'EEE',
-  'Mechanical',
-  'Civil',
-  'Biotechnology',
-  'Other',
-]
-
-export const YEARS = ['I', 'II', 'III', 'IV']
-
-export function categoryModeLabel(category) {
-  if (!category) return ''
-  if (category.mode === 'individual') return 'Solo · ₹350'
-  if (category.mode === 'pair') return 'Couple (2) · ₹700'
-  return `Solo ₹350 / Group (${category.teamMin || 7}–${category.max}) ₹200/head`
-}
 
 export function categoryFeeSummary(category) {
   if (!category) return ''

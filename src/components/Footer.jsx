@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import RegisterLink from './RegisterLink.jsx'
 import { EVENT } from '../data/event.js'
 import { LotusMark } from './Ornament.jsx'
 
@@ -23,20 +24,20 @@ export default function Footer() {
             <li><Link to="/">Home</Link></li>
             <li><Link to="/categories">Categories &amp; Rules</Link></li>
             <li><Link to="/schedule">Schedule</Link></li>
-            <li><Link to="/gallery">Posters &amp; QR</Link></li>
+            <li><Link to="/poster">Official Poster</Link></li>
           </ul>
         </div>
         <div>
           <h3>Participate</h3>
           <ul>
-            <li><Link to="/register">Register Now</Link></li>
+            <li><RegisterLink>Google Form Registration</RegisterLink></li>
             <li><Link to="/contact">FAQ &amp; Contact</Link></li>
           </ul>
         </div>
       </div>
       <div className="footer-bottom">
         <span>{EVENT.officialName} · {EVENT.dateLabel}</span>
-        <span>{EVENT.host} · {EVENT.college}</span>
+        <span>Registration &amp; payment via official Google Form only</span>
       </div>
     </footer>
   )

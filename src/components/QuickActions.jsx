@@ -1,4 +1,4 @@
-import { EVENT } from '../data/event.js'
+import { REGISTER_URL, EVENT } from '../data/event.js'
 
 const ymd = (date) => date.toISOString().slice(0, 10).replaceAll('-', '')
 
@@ -11,28 +11,30 @@ function calendarFile() {
     `UID:utsav-${start}@jeppiaar`, `DTSTAMP:${start}T000000Z`,
     `DTSTART;VALUE=DATE:${start}`, `DTEND;VALUE=DATE:${end}`,
     `SUMMARY:${EVENT.officialName} — ${EVENT.type}`,
-    `DESCRIPTION:${EVENT.tagline} ${EVENT.feeLabel}`,
+    `DESCRIPTION:${EVENT.tagline} ${EVENT.feeLabel}. Register: ${REGISTER_URL}`,
     `LOCATION:${EVENT.college.replaceAll(',', '\\,')}`,
     'END:VEVENT', 'END:VCALENDAR',
   ]
   return `data:text/calendar;charset=utf-8,${encodeURIComponent(lines.join('\r\n'))}`
 }
 
-/** What a student does right after seeing the date: save it or share it. */
+/** Crisp action ribbon immediately beneath the Hero walk. */
 export default function QuickActions() {
   const share = () => {
-    const text = `*${EVENT.officialName} — ${EVENT.type}*\n${EVENT.tagline}\n${EVENT.dateLabel} · ${EVENT.college}\n${EVENT.feeLabel}\n\nRegister: ${EVENT.siteUrl}/#/register`
+    const text = `*${EVENT.officialName} — ${EVENT.type}*\n${EVENT.tagline}\n${EVENT.dateLabel} · ${EVENT.college}\n${EVENT.feeLabel}\n\nRegister & pay via official Google Form:\n${EVENT.siteUrl}`
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer')
   }
   return (
-    <div className="quick">
-      <p>
-        <strong>{EVENT.dateLabel}</strong>
-        <span>{EVENT.college} · {EVENT.feeLabel}</span>
-      </p>
-      <div>
-        <a className="btn ghost small" href={calendarFile()} download="utsav-2027.ics">Add to calendar</a>
-        <button type="button" className="btn ghost small" onClick={share}>Share on WhatsApp</button>
+    <div className="quick-band">
+      <div className="quick">
+        <p>
+          <strong>{EVENT.dateLabel}</strong>
+          <span>{EVENT.college} · {EVENT.feeLabel}</span>
+        </p>
+        <div>
+          <a className="btn ghost small" href={calendarFile()} download="utsav-2027.ics">Add to calendar</a>
+          <button type="button" className="btn ghost small" onClick={share}>Share on WhatsApp</button>
+        </div>
       </div>
     </div>
   )

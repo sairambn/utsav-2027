@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import RegisterLink from './RegisterLink.jsx'
 import Countdown from './Countdown.jsx'
 import { ENTRY_LABEL } from './CategoryCard.jsx'
 import { CATEGORIES, EVENT, categoryFeeSummary } from '../data/event.js'
@@ -273,7 +273,7 @@ export default function Hero() {
             <strong>{EVENT.dateLabel}</strong> <span>at {EVENT.college}</span>
           </p>
           <div className="actions center">
-            <Link className="btn" to="/register">Register now</Link>
+            <RegisterLink className="btn">Register on Google Form</RegisterLink>
             <button type="button" className="btn ghost" onClick={skip}>See categories</button>
           </div>
           <p className="scroll-cue" aria-hidden="true">Scroll to walk the ramp</p>
@@ -290,9 +290,9 @@ export default function Hero() {
               <p className="gate-text">{current.text}</p>
               <p className="gate-facts">{ENTRY_LABEL[current.mode]} · {categoryFeeSummary(current)}</p>
             </div>
-            <Link className="btn" to={`/register?category=${current.id}`} aria-label={`Register for ${current.title}`}>
+            <RegisterLink className="btn" aria-label={`Register for ${current.title} on Google Form`}>
               Register
-            </Link>
+            </RegisterLink>
           </div>
           <div className="gate-nav" role="group" aria-label="Jump to a competition">
             {CATEGORIES.map((c, i) => (
@@ -312,7 +312,7 @@ export default function Hero() {
         <div className="walk-arrive">
           <h2>Your walk starts here</h2>
           <Countdown date={EVENT.date} label={`Countdown to ${EVENT.dateLabel}`} />
-          <Link className="btn" to="/register">Register now</Link>
+          <RegisterLink className="btn">Register on Google Form</RegisterLink>
         </div>
 
         <button type="button" className="walk-skip no-print" onClick={skip}>Skip the walk</button>
