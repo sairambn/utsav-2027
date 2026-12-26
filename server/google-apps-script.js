@@ -79,6 +79,8 @@ function setupSheets() {
   const backup = getTargetSheet(BACKUP_SHEET_ID)
   styleHeaderRow(primary)
   styleHeaderRow(backup)
+  const proofFolder = getPaymentProofFolder()
+  Logger.log('Payment proof folder: ' + proofFolder.getUrl())
   Logger.log('Primary ready: ' + primary.getParent().getName() + ' (' + primary.getLastRow() + ' rows)')
   Logger.log('Backup ready:  ' + backup.getParent().getName() + ' (' + backup.getLastRow() + ' rows)')
 }
@@ -114,6 +116,17 @@ function nextRefId(sheet) {
   return 'U27-' + String(maxNum + 1).padStart(4, '0')
 }
 
+function getPaymentProofFolder() {
+  const props = PropertiesService.getScriptProperties()
+  const folderId = props.getProperty('UTSAV_PAYMENT_PROOF_FOLDER_ID')
+  if (folderId) {
+    try { return DriveApp.getFolderById(folderId) } catch (err) { /* recreate if unavailable */ }
+  }
+  const folder = DriveApp.createFolder('UTSAV 2027 Payment Proofs')
+  props.setProperty('UTSAV_PAYMENT_PROOF_FOLDER_ID', folder.getId())
+  return folder
+}
+
 function savePaymentProof(proof, registerNo) {
   if (!proof || typeof proof.dataUrl !== 'string') throw new Error('Upload your payment screenshot.')
   const mime = String(proof.type || '').toLowerCase()
@@ -122,16 +135,7 @@ function savePaymentProof(proof, registerNo) {
   if (!match || match[1] !== mime) throw new Error('Invalid payment screenshot. Please upload the image again.')
   const bytes = Utilities.base64Decode(match[2])
   if (bytes.length > 5 * 1024 * 1024) throw new Error('Payment screenshot must be 5 MB or smaller.')
-  const props = PropertiesService.getScriptProperties()
-  let folderId = props.getProperty('UTSAV_PAYMENT_PROOF_FOLDER_ID')
-  let folder
-  if (folderId) {
-    try { folder = DriveApp.getFolderById(folderId) } catch (err) { folder = null }
-  }
-  if (!folder) {
-    folder = DriveApp.createFolder('UTSAV 2027 Payment Proofs')
-    props.setProperty('UTSAV_PAYMENT_PROOF_FOLDER_ID', folder.getId())
-  }
+  const folder = getPaymentProofFolder()
   const safeReg = String(registerNo || 'UNKNOWN').replace(/[^A-Za-z0-9_-]/g, '')
   const stamp = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyyMMdd-HHmmss')
   const blob = Utilities.newBlob(bytes, mime, safeReg + '-' + stamp + '-payment-proof')
