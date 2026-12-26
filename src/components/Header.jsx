@@ -9,7 +9,7 @@ import { EVENT } from '../data/event.js'
 
 const LINKS = [
   ['/', 'Home'],
-  ['/categories', 'Categories'],
+  ['/categories', 'Fees & Rules'],
   ['/schedule', 'Schedule'],
   ['/poster', 'Poster'],
   ['/contact', 'Contact'],

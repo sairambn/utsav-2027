@@ -94,7 +94,7 @@
 .gate-text { margin: 0 0 0.55rem; line-height: 1.5; font-size: 0.96rem; }
 .gate-facts { margin: 0; font-weight: 600; color: var(--zari-light); line-height: 1.45; font-size: 0.94rem; }
 
-.gate-nav { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 0.35rem; }
+.gate-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 0.35rem; }
 .gate-nav button { height: 44px; padding: 0; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
 .gate-nav span { display: block; height: 5px; border-radius: 9px; background: rgba(255, 224, 160, 0.35); transition: background-color 0.2s; }
 .gate-nav button:hover span { background: rgba(255, 224, 160, 0.75); }

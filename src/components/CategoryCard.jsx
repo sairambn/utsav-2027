@@ -4,12 +4,12 @@ import { categoryFeeSummary } from '../data/event.js'
 import { PROPS } from '../data/props.js'
 
 export const ENTRY_LABEL = {
-  individual: 'Solo (1)',
-  pair: 'Couple (2)',
-  both: 'Solo or group (7–9)',
+  individual: '1 participant',
+  pair: '2 participants',
+  team: '7–9 members',
 }
 
-/** One competition row styled like a refined Kanchipuram printed programme. */
+/** One official participation tier row (Solo, Couple, or Group 7–9). */
 const CategoryCard = memo(function CategoryCard({ category, headingLevel = 3 }) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
   return (

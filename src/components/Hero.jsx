@@ -292,7 +292,7 @@ export default function Hero() {
           </p>
           <div className="actions center">
             <RegisterLink className="btn">Register on Google Form</RegisterLink>
-            <button type="button" className="btn ghost" onClick={skip}>See categories</button>
+            <button type="button" className="btn ghost" onClick={skip}>Registration fees</button>
           </div>
           <p className="scroll-cue" aria-hidden="true">Scroll to walk the ramp</p>
         </div>

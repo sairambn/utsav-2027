@@ -63,7 +63,7 @@ export default function Gallery() {
             onClick={() => setLightboxIndex(0)}
             aria-label="Enlarge official UTSAV 2027 poster"
           >
-            <img src={ITEMS[0].src} alt={ITEMS[0].alt} width="960" height="1723" />
+            <img src={ITEMS[0].src} alt={ITEMS[0].alt} width="960" height="1732" />
           </button>
           <div className="poster-copy">
             <span className="eyebrow-pill">Official Event Poster · {EVENT.dateLabel}</span>

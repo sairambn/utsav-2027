@@ -1,7 +1,7 @@
 // Geometry and drawing for the hero walk (pinhole camera + 3D flower petals).
 
-export const GATES = 6
-export const GATE_Z = Array.from({ length: GATES }, (_, i) => 2.1 + i * 1.15)
+export const GATES = 3
+export const GATE_Z = Array.from({ length: GATES }, (_, i) => 2.2 + i * 2.2)
 export const WALL_Z = 10
 export const CAM_END = WALL_Z - 1 / 0.72
 

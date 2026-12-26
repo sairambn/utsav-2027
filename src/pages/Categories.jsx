@@ -6,16 +6,17 @@ import RegisterLink from '../components/RegisterLink.jsx'
 import {
   CATEGORIES,
   COORDINATOR_GUIDE,
+  ELIGIBILITY,
   EVENT,
   JUDGING_FOCUS,
   RULES,
 } from '../data/event.js'
 
 const FILTERS = [
-  ['all', 'All (6)'],
-  ['individual', 'Solo (1)'],
-  ['pair', 'Couple (2)'],
-  ['both', 'Solo / Group (7–9)'],
+  ['all', 'All (3)'],
+  ['individual', 'Solo'],
+  ['pair', 'Couple'],
+  ['team', 'Group (7–9)'],
 ]
 
 export default function Categories() {
@@ -25,11 +26,11 @@ export default function Categories() {
   return (
     <>
       <PageBanner
-        title="Categories and rules"
-        intro={`Official SAC competition guidelines · ${EVENT.dateLabel} · ${EVENT.college}.`}
+        title="Registration fees & rules"
+        intro={`${EVENT.dateLabel} · ${EVENT.college}.`}
       />
-      <section className="section" aria-label="Competitions">
-        <div className="filter-bar no-print" role="group" aria-label="Filter categories by participation type">
+      <section className="section" aria-label="Registration fees">
+        <div className="filter-bar no-print" role="group" aria-label="Filter participation type">
           {FILTERS.map(([key, label]) => (
             <button
               key={key}
@@ -60,23 +61,31 @@ export default function Categories() {
       </section>
 
       <div className="band">
-        <Section title="General rules and regulations">
-          <ol className="rules-list">
-            {RULES.map((rule) => <li key={rule}>{rule}</li>)}
-          </ol>
+        <Section title="Eligibility" className="narrow">
+          <ul className="coordinator-list">
+            {ELIGIBILITY.map((item) => <li key={item}>{item}</li>)}
+          </ul>
         </Section>
       </div>
 
-      <Section title="What the jury looks for" intro="Jury decisions are final and binding.">
-        <div className="def-grid">
-          {JUDGING_FOCUS.map((item) => (
-            <div key={item.title}>
-              <h3>{item.title}</h3>
-              <p>{item.text}</p>
-            </div>
-          ))}
-        </div>
+      <Section title="General rules and regulations">
+        <ol className="rules-list">
+          {RULES.map((rule) => <li key={rule}>{rule}</li>)}
+        </ol>
       </Section>
+
+      <div className="band">
+        <Section title="What the jury looks for" intro="Jury decisions are final and binding.">
+          <div className="def-grid">
+            {JUDGING_FOCUS.map((item) => (
+              <div key={item.title}>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </div>
+            ))}
+          </div>
+        </Section>
+      </div>
 
       <Section title="For department coordinators" className="narrow">
         <ul className="coordinator-list">

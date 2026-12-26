@@ -1,6 +1,6 @@
 // Official event content for UTSAV 2027 — Student Affairs Council (SAC),
 // Jeppiaar Engineering College (Autonomous).
-// All registrations & payment details are collected ONLY via the official Google Form.
+// Registration & payment details are submitted exclusively via the official Google Form.
 
 export const REGISTER_URL =
   'https://docs.google.com/forms/d/e/1FAIpQLSdLPnsF_1vUbPYxQnHyQCC4bGCOGrlBzc4IdCOfocss_o_TCQ/viewform'
@@ -21,7 +21,7 @@ export const EVENT = {
   timeLabel: 'To be announced by SAC',
   venue: null,
   registrationOpen: true,
-  feeLabel: 'Solo ₹350 · Couple ₹700 · Group (7–9) ₹200/head',
+  feeLabel: 'Solo – Rs.350 · Couple – Rs.700 · Group (7–9 members) – Rs.200 per head',
 }
 
 export const FEES = {
@@ -32,87 +32,65 @@ export const FEES = {
   groupMax: 9,
 }
 
-// mode: 'individual' (1 only), 'pair' (exact 2), 'both' (solo 1 OR group of 7–9)
+export const ELIGIBILITY = [
+  'Open to JEC and other college students.',
+  'Only currently degree-pursuing students are eligible.',
+  'Indian traditional attire is mandatory.',
+]
+
+// EXACT 3 official participation categories matching the Google Form:
 export const CATEGORIES = [
   {
-    id: 'mr-ms-utsav',
+    id: 'solo',
     number: '01',
-    title: 'Mr. & Ms. UTSAV',
-    text: 'Individual participation celebrating confidence, personality and traditional presentation.',
+    title: 'Solo',
+    text: 'Individual ramp walk entry showcasing confidence, poise and traditional Indian attire.',
     mode: 'individual',
     min: 1,
     max: 1,
+    feeText: 'Solo – Rs.350',
   },
   {
-    id: 'traditional-ramp-walk',
+    id: 'couple',
     number: '02',
-    title: 'Traditional Ramp Walk',
-    text: 'Graceful traditional attire, commanding stage presence and polished walking style.',
-    mode: 'both',
-    min: 1,
-    teamMin: 7,
-    max: 9,
-  },
-  {
-    id: 'ethnic-fashion-show',
-    number: '03',
-    title: 'Ethnic Fashion Show',
-    text: 'Creative ethnic silhouettes, thoughtful styling and coordinated stage presentation.',
-    mode: 'both',
-    min: 1,
-    teamMin: 7,
-    max: 9,
-  },
-  {
-    id: 'best-traditional-couple',
-    number: '04',
-    title: 'Best Traditional Couple',
-    text: 'One pair in harmonious traditional attire showcasing chemistry and coordination.',
+    title: 'Couple',
+    text: 'Pair entry (2 participants) in coordinated traditional Indian attire.',
     mode: 'pair',
     min: 2,
     max: 2,
+    feeText: 'Couple – Rs.700',
   },
   {
-    id: 'cultural-costume',
-    number: '05',
-    title: 'Cultural Costume Competition',
-    text: 'Represent an Indian state, region or heritage identity through authentic costume.',
-    mode: 'both',
-    min: 1,
-    teamMin: 7,
+    id: 'group',
+    number: '03',
+    title: 'Group (7–9 members)',
+    text: 'Team entry of 7 to 9 members bringing Indian tradition and choreography to the runway.',
+    mode: 'team',
+    min: 7,
     max: 9,
-  },
-  {
-    id: 'regional-showcase',
-    number: '06',
-    title: 'Regional Traditional Showcase',
-    text: 'Bring regional traditions, folk dance or customs alive on the main stage.',
-    mode: 'both',
-    min: 1,
-    teamMin: 7,
-    max: 9,
+    feeText: 'Rs.200 per head',
   },
 ]
 
 export const WHY_PARTICIPATE = [
   { title: 'Showcase Talent & Creativity', text: 'Bring your styling, artistry and cultural expression to the main stage.' },
-  { title: 'Represent Your Department', text: 'Walk with pride for your department across six flagship competitions.' },
+  { title: 'Open to All Colleges', text: 'JEC and other degree-pursuing college students are welcome to participate.' },
   { title: 'Confidence & Stage Presence', text: 'Build poise, personality and presence in front of a live audience.' },
-  { title: 'Celebrate Indian Heritage', text: 'Honour India’s states, costumes, dances and traditions under the spotlight.' },
+  { title: 'Celebrate Indian Heritage', text: 'Honour Indian traditional attire and culture under the spotlight.' },
 ]
 
 export const RULES = [
-  'Registration and payment must be completed through the official Google Form within the deadline announced by SAC.',
+  'Open to JEC and other college students.',
+  'Only currently degree-pursuing students are eligible.',
+  'Indian traditional attire is mandatory.',
+  'Registration and payment must be completed through the official Google Form.',
   'Participants must report to the venue at the time communicated by the organisers.',
-  'Traditional and culturally appropriate costumes are encouraged.',
   'Vulgarity or inappropriate performances, costumes or content are strictly prohibited.',
-  'Participants must follow stage instructions and maintain discipline throughout the event.',
   'The decision of the jury will be final and binding.',
-  'Further event details will be communicated to registered participants.',
 ]
 
 export const JUDGING_FOCUS = [
-  { title: 'Traditional & Cultural Attire', text: 'Authenticity, craftsmanship and cultural appropriateness of costume and styling.' },
+  { title: 'Traditional & Cultural Attire', text: 'Authenticity, craftsmanship and cultural appropriateness of Indian traditional attire.' },
   { title: 'Stage Presence & Confidence', text: 'Poise, personality, expression and walking style on the ramp.' },
   { title: 'Coordination & Presentation', text: 'Team or pair harmony, timing and overall visual storytelling.' },
   { title: 'Cultural Representation', text: 'Respectful and accurate portrayal of regional customs, traditions and heritage.' },
@@ -124,7 +102,7 @@ export const SCHEDULE = [
     status: 'Open',
     title: 'Registration & Department Outreach',
     date: 'Now Open',
-    text: 'Register and submit payment details exclusively through the official Google Form.',
+    text: 'Register and submit bank transfer payment details exclusively through the official Google Form.',
   },
   {
     step: '02',
@@ -145,13 +123,13 @@ export const SCHEDULE = [
     status: 'Main Event',
     title: 'UTSAV 2027 Grand Showcase',
     date: '29 January 2027',
-    text: 'Six cultural ramp walk competitions, jury evaluation, exciting prizes and recognition.',
+    text: 'Solo, Couple and Group ramp walk showcase, jury evaluation, exciting prizes and recognition.',
   },
 ]
 
 export const COORDINATOR_GUIDE = [
   'Circulate the official UTSAV 2027 poster and Google Form link across all years in your department.',
-  'Encourage maximum participation across all six competition categories.',
+  'Encourage participation across Solo, Couple and Group (7–9 members) entries.',
   'Remind students that payment details and proof are submitted only inside the official Google Form.',
   'Nominate a student coordinator from your department for registration and rehearsal coordination.',
 ]
@@ -163,27 +141,15 @@ export const FAQS = [
   },
   {
     q: 'Who is eligible to participate?',
-    a: 'UTSAV 2027 Ramp Walk is open to JEC and other college students who are currently pursuing a degree. Indian traditional attire is mandatory.',
+    a: 'Open to JEC and other college students. Only currently degree-pursuing students are eligible. Indian traditional attire is mandatory.',
+  },
+  {
+    q: 'What are the registration fees?',
+    a: 'Solo – Rs.350, Couple – Rs.700, Group (7–9 members) – Rs.200 per head. Payment is accepted only through bank transfer inside the official Google Form.',
   },
   {
     q: 'When and where is UTSAV 2027?',
     a: 'UTSAV 2027 is scheduled for 29 January 2027. The exact venue and reporting time will be communicated by the Student Affairs Council (SAC).',
-  },
-  {
-    q: 'What are the registration fees?',
-    a: 'Solo is ₹350, Couple (2) is ₹700 per pair, and Group (7–9) is ₹200 per head (₹1,400–₹1,800). Payment is accepted only through bank transfer inside the official Google Form.',
-  },
-  {
-    q: 'What are the six competition categories?',
-    a: 'Mr. & Ms. UTSAV, Traditional Ramp Walk, Ethnic Fashion Show, Best Traditional Couple, Cultural Costume Competition and Regional Traditional Showcase.',
-  },
-  {
-    q: 'Can I participate individually or as a group?',
-    a: 'Mr. & Ms. UTSAV is strictly Solo (1) and Best Traditional Couple is one Pair (2). The other four categories accept either Solo (1) or Group (7–9 participants, including the team leader).',
-  },
-  {
-    q: 'What costume rules apply?',
-    a: 'Traditional and culturally appropriate costumes are encouraged. Vulgarity or inappropriate performances, costumes or content are strictly prohibited.',
   },
   {
     q: 'Are rehearsals mandatory?',
@@ -236,7 +202,5 @@ export const CONTACTS = [
 
 export function categoryFeeSummary(category) {
   if (!category) return ''
-  if (category.mode === 'individual') return '₹350'
-  if (category.mode === 'pair') return '₹700 / couple'
-  return '₹350 solo · ₹200/head group'
+  return category.feeText || ''
 }

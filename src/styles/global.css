@@ -24,12 +24,9 @@
 }
 
 /* One distinct Kanchipuram silk hue per competition */
-[data-silk='mr-ms-utsav'] { --silk-colour: #7c1231; }
-[data-silk='traditional-ramp-walk'] { --silk-colour: #0c5f59; }
-[data-silk='ethnic-fashion-show'] { --silk-colour: #a80f52; }
-[data-silk='best-traditional-couple'] { --silk-colour: #27306f; }
-[data-silk='cultural-costume'] { --silk-colour: #8a4b00; }
-[data-silk='regional-showcase'] { --silk-colour: #3c6119; }
+[data-silk='solo'] { --silk-colour: #7c1231; }
+[data-silk='couple'] { --silk-colour: #27306f; }
+[data-silk='group'] { --silk-colour: #0c5f59; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 88px; }

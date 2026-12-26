@@ -22,8 +22,8 @@ export default function Home() {
 
       <Section
         id="categories"
-        title="Choose your category"
-        intro={`Six competitions, one grand stage. ${EVENT.feeLabel}.`}
+        title="Registration fees"
+        intro={EVENT.feeLabel}
       >
         <div className="cat-grid">
           {CATEGORIES.map((c) => <CategoryCard key={c.id} category={c} />)}
@@ -54,7 +54,7 @@ export default function Home() {
               src={poster}
               alt="Official UTSAV 2027 Ramp Walk poster with crisp JEC, Educity, and SAC logos and registration QR code"
               width="960"
-              height="1723"
+              height="1732"
               loading="lazy"
               decoding="async"
             />

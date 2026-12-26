@@ -44,7 +44,7 @@ export default function Schedule() {
           </ul>
           <div className="actions no-print">
             <RegisterLink className="btn">Open Google Form</RegisterLink>
-            <Link className="btn ghost" to="/categories">See categories</Link>
+            <Link className="btn ghost" to="/categories">Fees &amp; rules</Link>
           </div>
         </Section>
       </div>
