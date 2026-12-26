@@ -252,8 +252,8 @@ export default function StageHero({ onExplore }) {
 
         <img className="stage-pillar left" src={pillar} alt="" aria-hidden="true" decoding="async" />
         <img className="stage-pillar right" src={pillar} alt="" aria-hidden="true" decoding="async" />
-        <img className="stage-curtain left" src={curtainL} alt="" aria-hidden="true" decoding="async" />
-        <img className="stage-curtain right" src={curtainR} alt="" aria-hidden="true" decoding="async" />
+        <img className="stage-curtain left" src={curtainR} alt="" aria-hidden="true" decoding="async" />
+        <img className="stage-curtain right" src={curtainL} alt="" aria-hidden="true" decoding="async" />
         <img className="stage-toran" src={garland} alt="" aria-hidden="true" width="731" height="436" decoding="async" />
 
         <canvas className="stage-petals" ref={petalRef} aria-hidden="true" />

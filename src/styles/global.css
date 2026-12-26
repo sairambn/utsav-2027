@@ -149,19 +149,19 @@ img { display: block; max-width: 100%; }
   transform: translateX(calc(var(--p) * 130% + var(--px) * 14px)) scale(calc(1 + var(--p) * 0.4));
 }
 
-/* Royal velvet curtains — anchored cleanly to outer edges, ZERO clipped vertical seam */
+/* Royal velvet curtains — straight edges flush to screen edges, graceful curved drapes facing center */
 .stage-curtain {
   position: absolute; z-index: 5; top: -1%; height: 103%;
-  width: min(26vw, 310px); object-fit: contain; pointer-events: none;
-  filter: drop-shadow(0 0 36px rgba(12, 1, 5, 0.75));
+  width: auto; max-width: 30vw; object-fit: contain; pointer-events: none;
+  filter: drop-shadow(0 0 36px rgba(12, 1, 5, 0.72));
 }
 .stage-curtain.left {
-  left: -1%; object-position: left center;
+  left: 0; object-position: left center;
   transform-origin: 0 0;
   transform: translateX(calc(var(--p) * -96% + var(--px) * 10px)) scaleX(calc(1 - var(--p) * 0.22));
 }
 .stage-curtain.right {
-  right: -1%; object-position: right center;
+  right: 0; object-position: right center;
   transform-origin: 100% 0;
   transform: translateX(calc(var(--p) * 96% + var(--px) * 10px)) scaleX(calc(1 - var(--p) * 0.22));
 }
@@ -284,7 +284,7 @@ img { display: block; max-width: 100%; }
 
 @media (max-width: 860px) {
   .stage-hero { height: 145vh; height: 145svh; }
-  .stage-curtain { width: 28vw; object-fit: cover; }
+  .stage-curtain { width: 28vw; max-width: 28vw; object-fit: cover; }
   .stage-pillar { height: 72%; }
   .stage-pillar.left { left: -12vw; }
   .stage-pillar.right { right: -12vw; }
