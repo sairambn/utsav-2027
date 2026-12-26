@@ -514,7 +514,7 @@ export default function Register() {
           </div>
 
           <div className="wide">
-            <Field id="transactionId" label="Payment Reference (UTR / Transaction ID)">
+            <Field id="transactionId" label="Payment Reference (UTR / Transaction ID)" required error={errors.transactionId}>
               <input
                 {...bind('transactionId')}
                 maxLength={60}
@@ -522,7 +522,7 @@ export default function Register() {
                 style={{ textTransform: 'uppercase' }}
               />
               <p className="meta" style={{ margin: '0.45rem 0 0', lineHeight: 1.55 }}>
-                Optional — enter this only if you have already completed the payment. You can leave it blank if you have not paid yet.
+                Required — enter your UPI transaction ID or bank UTR number after completing the payment.
               </p>
             </Field>
           </div>
