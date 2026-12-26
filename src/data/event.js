@@ -106,7 +106,7 @@ export const GUIDELINES = [
 
 export const WHY_PARTICIPATE = [
   { title: 'Showcase Talent & Creativity', text: 'Bring your styling, artistry and cultural expression to the main stage.' },
-  { title: 'Represent Your College', text: 'Only currently degree-pursuing students are eligible to walk the stage.' },
+  { title: 'Represent Your College', text: 'Showcase your college spirit, creativity and cultural identity on the UTSAV stage.' },
   { title: 'Confidence & Stage Presence', text: 'Build poise, personality and presence in front of a live audience.' },
   { title: 'Celebrate Indian Heritage', text: 'Honour India’s rich cultural heritage — exciting prizes and recognition await.' },
 ]
@@ -208,7 +208,7 @@ export const CONTACTS = [
   {
     role: 'Event Coordinator',
     group: 'student',
-    name: 'Amritha Varshini M',
+    name: 'Amirtha Varshini M',
     initials: 'AV',
     phone: '+91 79040 75346',
     tel: '+917904075346',
@@ -217,7 +217,7 @@ export const CONTACTS = [
   {
     role: 'Event Coordinator',
     group: 'student',
-    name: 'Mohitra Rupali',
+    name: 'Mohithira Rupali S',
     initials: 'MR',
     phone: '+91 84387 67107',
     tel: '+918438767107',

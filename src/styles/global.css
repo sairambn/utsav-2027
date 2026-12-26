@@ -367,7 +367,7 @@ h1.title { font-size: clamp(2.25rem, 5.2vw, 3.6rem); }
 .person-info { flex: 1; min-width: 0; }
 .person-info h2 { font-size: 1.25rem; margin: 0; }
 .person-info p { margin: 0; color: var(--muted); }
-.person-info a { font-weight: 600; }
+.person-info a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 .person-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
 .faq details { border-bottom: 1px solid #d9c8aa; }
@@ -545,4 +545,80 @@ main:has(> .page-transition > .band:last-child) + .footer::before { background-c
   .section { padding: 0.4rem 0; }
   h1, h2, h3 { break-after: avoid; }
   .cat-card { break-inside: avoid; }
+}
+
+
+/* ---------- Mobile-first refinement: 2026-12 ---------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { min-width: 320px; }
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+img, video, canvas, svg { max-width: 100%; }
+.section, .header-inner, .footer-inner, .footer-bottom { min-width: 0; }
+.section > *, .section-head, .person-info, .cat-body, .cat-silk { min-width: 0; }
+@media (max-width: 860px) {
+  .header { padding-top: env(safe-area-inset-top); }
+  .header-inner { min-height: 60px; }
+  .header nav { z-index: 51; overscroll-behavior: contain; }
+  .header nav a, .header nav .btn { min-height: 48px; display: flex; align-items: center; }
+  .header nav .btn { justify-content: center; }
+  .nav-scrim { z-index: 49; }
+  .section { padding-top: clamp(2.25rem, 8vw, 3.25rem); padding-bottom: clamp(2.25rem, 8vw, 3.25rem); }
+  .section-head { margin-bottom: 1.5rem; }
+  .intro { font-size: 1rem; }
+  .cat-card { gap: 0.8rem; }
+  .cat-silk { align-items: center; }
+  .cat-body { gap: 0.75rem; }
+  .cat-facts div { flex-wrap: wrap; }
+  .footer-inner { gap: 1.5rem; }
+  .sticky-cta { gap: 0.65rem; }
+  .sticky-cta > div { min-width: 0; }
+  .sticky-cta strong { overflow-wrap: anywhere; font-size: 0.92rem; }
+  .sticky-cta .btn { flex: none; }
+}
+@media (max-width: 640px) {
+  .header-inner { gap: 0.55rem; }
+  .logos { min-width: 0; }
+  .logos img { max-width: 38vw; object-fit: contain; }
+  .menu { min-width: 76px; justify-content: center; }
+  .title, h1.title { max-width: none; font-size: clamp(1.9rem, 8.2vw, 2.65rem); line-height: 1.08; }
+  .section-head { text-align: left; }
+  .actions { display: grid; grid-template-columns: 1fr; gap: 0.65rem; }
+  .actions .btn { width: 100%; }
+  .quick { align-items: stretch; }
+  .quick > div { width: 100%; display: grid; grid-template-columns: 1fr; }
+  .quick .btn { width: 100%; }
+  .journey { grid-template-columns: 1fr; gap: 1.15rem; }
+  .journey li, .journey li:last-child { border-top-color: #d9c6a2; padding: 1rem 0 0 1.2rem; }
+  .journey li::before { top: 1.15rem; left: 0; }
+  .closing-grid, .gallery-featured { gap: 1.5rem; }
+  .poster-frame { padding: 6px; }
+  .handoff-card { padding: 1.35rem 1rem; }
+  .fee-tiers { gap: 0.5rem; }
+  .fee-tiers div { padding: 0.75rem 0.35rem; }
+  .footer-inner { grid-template-columns: 1fr; }
+  .footer-brand { grid-column: auto; }
+  .footer-bottom { flex-direction: column; align-items: flex-start; }
+  .person { align-items: flex-start; }
+  .person-actions .btn { min-width: 0; }
+  .lightbox-body { padding: 0.75rem max(0.75rem, env(safe-area-inset-right)) calc(0.75rem + env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left)); }
+  .lightbox-stage { max-height: 62dvh; }
+  .lightbox-main { max-height: 62dvh; }
+  .sticky-cta { padding-left: max(0.85rem, env(safe-area-inset-left)); padding-right: max(0.85rem, env(safe-area-inset-right)); }
+}
+@media (max-width: 380px) {
+  :root { --gutter: 0.9rem; }
+  .logos { gap: 0.25rem; }
+  .logos img { max-width: 34vw; height: 27px; }
+  .logo-sep { height: 18px; }
+  .menu { min-width: 68px; padding-inline: 0.7rem; }
+  .countdown { gap: 0.3rem; }
+  .countdown > div { min-width: 0; flex: 1; padding-inline: 0.2rem; }
+  .sticky-cta span { font-size: 0.76rem; }
+}
+
+
+/* Mobile brand mark: comfortable thumb-sized home target. */
+@media (max-width: 860px) {
+  .logos { min-height: 44px; align-items: center; }
 }
