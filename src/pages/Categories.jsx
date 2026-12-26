@@ -5,9 +5,9 @@ import CategoryCard from '../components/CategoryCard.jsx'
 import RegisterLink from '../components/RegisterLink.jsx'
 import {
   CATEGORIES,
-  COORDINATOR_GUIDE,
   ELIGIBILITY,
   EVENT,
+  GUIDELINES,
   JUDGING_FOCUS,
   RULES,
 } from '../data/event.js'
@@ -68,29 +68,35 @@ export default function Categories() {
         </Section>
       </div>
 
-      <Section title="General rules and regulations">
-        <ol className="rules-list">
-          {RULES.map((rule) => <li key={rule}>{rule}</li>)}
-        </ol>
+      <Section title="Competition guidelines" intro="Official UTSAV 2027 showcase criteria and themes.">
+        <div className="def-grid">
+          {GUIDELINES.map((g) => (
+            <div key={g.number}>
+              <span className="cat-num">{g.number}</span>
+              <h3>{g.title}</h3>
+              <p>{g.text}</p>
+            </div>
+          ))}
+        </div>
       </Section>
 
       <div className="band">
-        <Section title="What the jury looks for" intro="Jury decisions are final and binding.">
-          <div className="def-grid">
-            {JUDGING_FOCUS.map((item) => (
-              <div key={item.title}>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </div>
-            ))}
-          </div>
+        <Section title="General rules and regulations">
+          <ol className="rules-list">
+            {RULES.map((rule) => <li key={rule}>{rule}</li>)}
+          </ol>
         </Section>
       </div>
 
-      <Section title="For department coordinators" className="narrow">
-        <ul className="coordinator-list">
-          {COORDINATOR_GUIDE.map((step) => <li key={step}>{step}</li>)}
-        </ul>
+      <Section title="What the jury looks for" intro="Jury decisions are final.">
+        <div className="def-grid">
+          {JUDGING_FOCUS.map((item) => (
+            <div key={item.title}>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </div>
+          ))}
+        </div>
       </Section>
     </>
   )

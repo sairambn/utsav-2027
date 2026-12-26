@@ -1,5 +1,4 @@
-// Official event content for UTSAV 2027 — Student Affairs Council (SAC),
-// Jeppiaar Engineering College (Autonomous).
+// Official event content for UTSAV 2027 — Jeppiaar Engineering College (Autonomous).
 // Registration & payment details are submitted exclusively via the official Google Form.
 
 export const REGISTER_URL =
@@ -14,11 +13,11 @@ export const EVENT = {
   tagline: 'Grace in Every Stride, Culture in Every Style!',
   motto: 'Tradition, Talent & Togetherness',
   ctaHeadline: 'Don’t Just Be a Spectator — Be the Star of UTSAV!',
-  host: 'Student Affairs Council (SAC)',
+  host: 'Student Affairs Council',
   college: 'Jeppiaar Engineering College (Autonomous)',
   date: '2027-01-29T00:00:00+05:30',
   dateLabel: '29 January 2027',
-  timeLabel: 'To be announced by SAC',
+  timeLabel: 'To be announced',
   venue: null,
   registrationOpen: true,
   feeLabel: 'Solo – Rs.350 · Couple – Rs.700 · Group (7–9 members) – Rs.200 per head',
@@ -38,7 +37,7 @@ export const ELIGIBILITY = [
   'Indian traditional attire is mandatory.',
 ]
 
-// EXACT 3 official participation categories matching the Google Form:
+// Exact 3 official participation / fee tiers matching the Google Form:
 export const CATEGORIES = [
   {
     id: 'solo',
@@ -72,21 +71,55 @@ export const CATEGORIES = [
   },
 ]
 
+// Official Competition Guidelines (straight from the UTSAV 2027 PDF):
+export const GUIDELINES = [
+  {
+    number: '01',
+    title: 'Mr. & Ms. UTSAV',
+    text: 'Individual participation; confidence, personality and traditional presentation.',
+  },
+  {
+    number: '02',
+    title: 'Traditional Ramp Walk',
+    text: 'Traditional attire, stage presence and walking style.',
+  },
+  {
+    number: '03',
+    title: 'Ethnic Fashion Show',
+    text: 'Creative ethnic outfits and coordinated presentation.',
+  },
+  {
+    number: '04',
+    title: 'Best Traditional Couple',
+    text: 'One pair; traditional attire, coordination and presentation.',
+  },
+  {
+    number: '05',
+    title: 'Cultural Costume Competition',
+    text: 'Represent a state, region or cultural identity through costume.',
+  },
+  {
+    number: '06',
+    title: 'Regional Traditional Showcase',
+    text: 'Present regional culture, traditions, dance or customs.',
+  },
+]
+
 export const WHY_PARTICIPATE = [
   { title: 'Showcase Talent & Creativity', text: 'Bring your styling, artistry and cultural expression to the main stage.' },
-  { title: 'Open to All Colleges', text: 'JEC and other degree-pursuing college students are welcome to participate.' },
+  { title: 'Represent Your College', text: 'Open to JEC and other currently degree-pursuing college students.' },
   { title: 'Confidence & Stage Presence', text: 'Build poise, personality and presence in front of a live audience.' },
-  { title: 'Celebrate Indian Heritage', text: 'Honour Indian traditional attire and culture under the spotlight.' },
+  { title: 'Celebrate Indian Heritage', text: 'Honour India’s rich cultural heritage — exciting prizes and recognition await.' },
 ]
 
 export const RULES = [
-  'Open to JEC and other college students.',
-  'Only currently degree-pursuing students are eligible.',
-  'Indian traditional attire is mandatory.',
-  'Registration and payment must be completed through the official Google Form.',
+  'Registration must be completed within the deadline announced by the organisers.',
   'Participants must report to the venue at the time communicated by the organisers.',
+  'Traditional and culturally appropriate costumes are encouraged.',
   'Vulgarity or inappropriate performances, costumes or content are strictly prohibited.',
-  'The decision of the jury will be final and binding.',
+  'Participants must follow the instructions of event organisers.',
+  'Jury decisions will be final.',
+  'Shortlisted participants must attend the scheduled rehearsals and briefing sessions.',
 ]
 
 export const JUDGING_FOCUS = [
@@ -100,44 +133,37 @@ export const SCHEDULE = [
   {
     step: '01',
     status: 'Open',
-    title: 'Registration & Department Outreach',
+    title: 'Online Registration',
     date: 'Now Open',
     text: 'Register and submit bank transfer payment details exclusively through the official Google Form.',
   },
   {
     step: '02',
     status: 'Upcoming',
-    title: 'Participant Submission & Shortlisting',
-    date: 'Communicated by SAC',
-    text: 'Department coordinators submit participant lists to SAC. Shortlisted entries receive briefing updates.',
+    title: 'Shortlisting & Updates',
+    date: 'To be announced',
+    text: 'Registered participants will receive reporting instructions and shortlist updates directly.',
   },
   {
     step: '03',
     status: 'Mandatory',
     title: 'Briefing & Rehearsals',
     date: 'Dates TBA',
-    text: 'Shortlisted participants attend scheduled rehearsals, briefing sessions and stage coordination.',
+    text: 'Shortlisted participants must attend the scheduled rehearsals and briefing sessions.',
   },
   {
     step: '04',
     status: 'Main Event',
     title: 'UTSAV 2027 Grand Showcase',
     date: '29 January 2027',
-    text: 'Solo, Couple and Group ramp walk showcase, jury evaluation, exciting prizes and recognition.',
+    text: 'A grand celebration of culture, tradition and talent — exciting prizes and recognition await.',
   },
-]
-
-export const COORDINATOR_GUIDE = [
-  'Circulate the official UTSAV 2027 poster and Google Form link across all years in your department.',
-  'Encourage participation across Solo, Couple and Group (7–9 members) entries.',
-  'Remind students that payment details and proof are submitted only inside the official Google Form.',
-  'Nominate a student coordinator from your department for registration and rehearsal coordination.',
 ]
 
 export const FAQS = [
   {
     q: 'How do I register and pay?',
-    a: 'All registrations and bank transfer payment details are submitted exclusively through the official UTSAV 2027 Google Form. You’ll need a Google account signed in to upload College ID card(s), payment screenshot, and optional music track.',
+    a: 'All registrations and bank transfer payment details are submitted exclusively through the official UTSAV 2027 Google Form. Sign in with a Google account to upload College ID card(s), payment screenshot, and optional music track.',
   },
   {
     q: 'Who is eligible to participate?',
@@ -149,11 +175,11 @@ export const FAQS = [
   },
   {
     q: 'When and where is UTSAV 2027?',
-    a: 'UTSAV 2027 is scheduled for 29 January 2027. The exact venue and reporting time will be communicated by the Student Affairs Council (SAC).',
+    a: 'UTSAV 2027 is scheduled for 29 January 2027 at Jeppiaar Engineering College (Autonomous), Chennai. Exact venue and reporting time will be communicated to registered participants.',
   },
   {
     q: 'Are rehearsals mandatory?',
-    a: 'Yes. Shortlisted participants must attend the scheduled rehearsals and briefing sessions communicated by the organisers.',
+    a: 'Yes. Shortlisted participants must attend the scheduled rehearsals and briefing sessions.',
   },
   {
     q: 'How are winners decided?',
