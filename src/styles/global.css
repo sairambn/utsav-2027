@@ -499,6 +499,8 @@ main:has(> .page-transition > .band:last-child) + .footer::before { background-c
 @media (max-width: 640px) {
   .why, .journey, .fee-tiers { grid-template-columns: minmax(0, 1fr); }
   .person { flex-wrap: wrap; }
+  /* Give phone links a full thumb-sized tap target on touch screens. */
+  .person-info a { display: inline-flex; align-items: center; min-height: 44px; }
   .person-actions { width: 100%; }
   .person-actions .btn { flex: 1; }
 }
