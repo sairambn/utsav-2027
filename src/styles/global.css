@@ -666,6 +666,10 @@ main:has(> .page-transition > .band:last-child) + .footer::before { background-c
   .summary dt { font-size: 0.9rem; }
   .payment-row { flex-direction: column; align-items: stretch; gap: 0.5rem; }
   .fee-summary-bar { flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+  .form-nav { flex-wrap: nowrap; gap: 0.75rem; padding: 0.65rem 1rem calc(0.65rem + env(safe-area-inset-bottom)); }
+  .form-nav-fee { font-size: 0.85rem; }
+  .form-nav-fee strong { font-size: 1.15rem; }
+  .form-nav .btn { padding-inline: 1rem; white-space: nowrap; flex: none; }
 }
 
 @media (max-width: 430px) {
