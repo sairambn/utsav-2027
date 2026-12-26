@@ -156,7 +156,7 @@ export default function Home() {
         <Reveal>
           <div className="editorial-strip">
             <Link to="/gallery" className="editorial-tile">
-              <img src={poster} alt="Official UTSAV 2027 Poster" loading="lazy" />
+              <img src={poster} alt="Official UTSAV 2027 Poster" loading="lazy" style={{ objectPosition: 'center 16%' }} />
               <div className="editorial-overlay">
                 <span className="badge">Official Campaign</span>
                 <h3>UTSAV 2027 Poster</h3>

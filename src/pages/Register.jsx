@@ -531,7 +531,9 @@ export default function Register() {
               <dt>Participation</dt>
               <dd>
                 <span className={`badge ${entryType === 'team' ? 'pair' : 'individual'}`}>
-                  {entryType === 'team' ? `Team · ${1 + filledMembers.length} listed` : 'Individual'}
+                  {entryType === 'team'
+                    ? (filledMembers.length > 0 ? `Team · ${1 + filledMembers.length} total` : 'Team · Add members')
+                    : 'Individual'}
                 </span>
               </dd>
             </div>

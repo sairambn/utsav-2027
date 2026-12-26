@@ -40,7 +40,7 @@ export default function Countdown({ date, label }) {
   ]
 
   return (
-    <div className="countdown-dock" aria-label={`Countdown to ${label || 'event'}`}>
+    <div className="countdown-dock" aria-label={label || 'Countdown to event'}>
       {label && (
         <p className="countdown-label">
           <LotusMark size={14} />
