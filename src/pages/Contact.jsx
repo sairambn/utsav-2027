@@ -1,15 +1,93 @@
-import { Link } from 'react-router-dom'
 import Section from '../components/Section.jsx'
 import Reveal from '../components/Reveal.jsx'
 import SpotlightCard from '../components/SpotlightCard.jsx'
 import { CornerFiligree, LotusMark } from '../components/Ornament.jsx'
+import { useClipboard } from '../hooks/useClipboard.js'
 import { CONTACTS, COORDINATOR_GUIDE, EVENT, FAQS } from '../data/event.js'
 
+function CoordinatorCard({ person, featured = false }) {
+  const { copy } = useClipboard(2000)
+
+  return (
+    <SpotlightCard className={`card interactive center contact-card${featured ? ' contact-faculty' : ''}`}>
+      <CornerFiligree />
+      <div className="contact-avatar" aria-hidden="true">
+        {person.initials || person.name.slice(0, 1).toUpperCase()}
+      </div>
+      <span className={`badge${featured ? ' status-main' : ''}`} style={{ marginBottom: '0.6rem' }}>
+        {featured && <LotusMark size={12} />}
+        {person.role}
+      </span>
+      <h3 className="contact-name">{person.name}</h3>
+      {person.phone && (
+        <p className="contact-phone">
+          <a href={`tel:${person.tel || person.phone}`}>{person.phone}</a>
+        </p>
+      )}
+      {person.email && (
+        <p className="meta"><a href={`mailto:${person.email}`}>{person.email}</a></p>
+      )}
+      <div className="contact-actions no-print">
+        {person.phone && (
+          <a className="btn small" href={`tel:${person.tel || person.phone}`}>Call</a>
+        )}
+        {person.whatsapp && (
+          <a
+            className="btn small ghost"
+            href={`https://wa.me/${person.whatsapp}?text=${encodeURIComponent(`Hi ${person.name}, I have a query about ${EVENT.officialName}.`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            WhatsApp
+          </a>
+        )}
+        {person.phone && (
+          <button
+            type="button"
+            className="btn small ghost"
+            onClick={() => copy(person.phone, `Copied ${person.name}’s number!`)}
+          >
+            Copy
+          </button>
+        )}
+      </div>
+    </SpotlightCard>
+  )
+}
+
 export default function Contact() {
+  const faculty = CONTACTS.filter((c) => c.group === 'faculty')
+  const students = CONTACTS.filter((c) => c.group !== 'faculty')
+
   return (
     <>
       <Section
         level={1}
+        title="Contact & Coordination"
+        intro={`Reach out to our official ${EVENT.officialName} faculty and student event coordinators for registrations, rehearsals, or queries.`}
+      >
+        {faculty.length > 0 && (
+          <Reveal>
+            <div className="contact-faculty-wrap">
+              {faculty.map((person) => (
+                <CoordinatorCard key={person.name} person={person} featured />
+              ))}
+            </div>
+          </Reveal>
+        )}
+
+        {students.length > 0 && (
+          <div className="contact-grid">
+            {students.map((person, idx) => (
+              <Reveal key={person.name} delay={idx * 75}>
+                <CoordinatorCard person={person} />
+              </Reveal>
+            ))}
+          </div>
+        )}
+      </Section>
+
+      <Section
         title="Frequently Asked Questions"
         intro="Quick answers grounded in the official UTSAV 2027 Participant Registration & Competition Guidelines."
       >
@@ -23,40 +101,6 @@ export default function Contact() {
             ))}
           </div>
         </Reveal>
-      </Section>
-
-      <Section title="Contact & Coordination" intro={`${EVENT.host} · ${EVENT.college}`}>
-        {CONTACTS.length === 0 ? (
-          <Reveal>
-            <div className="coordinator-card center">
-              <CornerFiligree />
-              <LotusMark size={26} className="ribbon-lotus" />
-              <h3 style={{ margin: '0.5rem 0 0.65rem' }}>Reach Out Through Your Department Coordinator</h3>
-              <p className="meta" style={{ maxWidth: '640px', margin: '0 auto 1.35rem' }}>
-                Direct coordinator phone numbers and emails will be updated here once announced by the Student Affairs Council (SAC).
-                In the meantime, please contact your department’s faculty or student coordinator for registration deadlines, briefing timings, and rehearsal details.
-              </p>
-              <div className="actions no-print">
-                <Link className="btn" to="/register">Open Registration Form</Link>
-                <Link className="btn ghost" to="/categories">View Competition Rules</Link>
-              </div>
-            </div>
-          </Reveal>
-        ) : (
-          <div className="grid">
-            {CONTACTS.map((c, idx) => (
-              <Reveal key={`${c.role}-${c.name}`} delay={idx * 70}>
-                <SpotlightCard className="card interactive center">
-                  <CornerFiligree />
-                  <h3>{c.name}</h3>
-                  <p className="meta">{c.role}</p>
-                  {c.phone && <p><a href={`tel:${c.phone}`}>{c.phone}</a></p>}
-                  {c.email && <p><a href={`mailto:${c.email}`}>{c.email}</a></p>}
-                </SpotlightCard>
-              </Reveal>
-            ))}
-          </div>
-        )}
       </Section>
 
       <Section className="compact" title="Department Coordinator Checklist">

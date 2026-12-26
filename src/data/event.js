@@ -194,9 +194,44 @@ export const FAQS = [
   },
 ]
 
-// Add real coordinator details when confirmed, e.g.:
-// { role: 'Faculty Coordinator', name: 'Dr. ...', phone: '+91 ...', email: '...' }
-export const CONTACTS = []
+export const CONTACTS = [
+  {
+    role: 'Faculty Coordinator',
+    group: 'faculty',
+    name: 'Mrs. Vidhya',
+    initials: 'V',
+    phone: '+91 98401 87449',
+    tel: '+919840187449',
+    whatsapp: '919840187449',
+  },
+  {
+    role: 'Event Coordinator',
+    group: 'student',
+    name: 'Hemanth Krishnan M',
+    initials: 'HK',
+    phone: '+91 74777 78831',
+    tel: '+917477778831',
+    whatsapp: '917477778831',
+  },
+  {
+    role: 'Event Coordinator',
+    group: 'student',
+    name: 'Amritha Varshini M',
+    initials: 'AV',
+    phone: '+91 79040 75346',
+    tel: '+917904075346',
+    whatsapp: '917904075346',
+  },
+  {
+    role: 'Event Coordinator',
+    group: 'student',
+    name: 'Mohitra Rupali',
+    initials: 'MR',
+    phone: '+91 84387 67107',
+    tel: '+918438767107',
+    whatsapp: '918438767107',
+  },
+]
 
 export const DEPARTMENTS = [
   'CSE',
