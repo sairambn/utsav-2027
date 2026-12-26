@@ -32,7 +32,6 @@ export const FEES = {
 }
 
 export const ELIGIBILITY = [
-  'Open to JEC and other college students.',
   'Only currently degree-pursuing students are eligible.',
   'Indian traditional attire is mandatory.',
 ]
@@ -107,7 +106,7 @@ export const GUIDELINES = [
 
 export const WHY_PARTICIPATE = [
   { title: 'Showcase Talent & Creativity', text: 'Bring your styling, artistry and cultural expression to the main stage.' },
-  { title: 'Represent Your College', text: 'Open to JEC and other currently degree-pursuing college students.' },
+  { title: 'Represent Your College', text: 'Showcase your college spirit, creativity and cultural identity on the UTSAV stage.' },
   { title: 'Confidence & Stage Presence', text: 'Build poise, personality and presence in front of a live audience.' },
   { title: 'Celebrate Indian Heritage', text: 'Honour India’s rich cultural heritage — exciting prizes and recognition await.' },
 ]
@@ -167,7 +166,7 @@ export const FAQS = [
   },
   {
     q: 'Who is eligible to participate?',
-    a: 'Open to JEC and other college students. Only currently degree-pursuing students are eligible. Indian traditional attire is mandatory.',
+    a: 'Only currently degree-pursuing students are eligible. Indian traditional attire is mandatory.',
   },
   {
     q: 'What are the registration fees?',
