@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import Section from '../components/Section.jsx'
 import Reveal from '../components/Reveal.jsx'
+import PosterTilt from '../components/PosterTilt.jsx'
+import Toast from '../components/Toast.jsx'
 import { CornerFiligree } from '../components/Ornament.jsx'
 import { EVENT } from '../data/event.js'
 import poster from '../assets/poster.jpg'
@@ -16,11 +18,14 @@ const ITEMS = [
   { src: blossom, title: 'Crimson Blossom Accent', alt: 'Blossom branch and falling petals artwork from the poster', pos: 'left center' },
 ]
 
+const INVITE_TEXT = `✨ ${EVENT.officialName} — ${EVENT.type} ✨\n${EVENT.tagline}\n📅 ${EVENT.dateLabel}\n🏛 ${EVENT.host}, ${EVENT.college}\n\nRegister now: ${typeof window !== 'undefined' ? window.location.origin : 'https://utsav-2027.vercel.app'}/#/register`
+
 export default function Gallery() {
   const dialog = useRef(null)
   const touchStartX = useRef(null)
   const [index, setIndex] = useState(0)
   const [zoomed, setZoomed] = useState(false)
+  const [toast, setToast] = useState('')
 
   const openAt = (i) => {
     setIndex(i)
@@ -66,37 +71,70 @@ export default function Gallery() {
     else if (delta < -50) next()
   }
 
+  const sharePoster = async () => {
+    const url = `${window.location.origin}/#/gallery`
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `${EVENT.officialName} — ${EVENT.type}`, text: EVENT.tagline, url })
+        return
+      } catch {
+        // user canceled share sheet
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url)
+      setToast('Gallery link copied to clipboard!')
+    } catch {
+      setToast('Could not copy link automatically.')
+    }
+  }
+
+  const copyInvite = async () => {
+    try {
+      await navigator.clipboard.writeText(INVITE_TEXT)
+      setToast('Event invite caption copied!')
+    } catch {
+      setToast('Could not copy caption automatically.')
+    }
+  }
+
   const current = ITEMS[index]
 
   return (
     <Section
       level={1}
       title="Gallery"
-      intro="Official remastered campaign poster and heritage runway artwork for UTSAV 2027. Stage photos will be added after the celebration."
+      intro="Official photorealistic campaign poster and heritage runway photography for UTSAV 2027. Stage highlights will be added after the celebration."
     >
       <Reveal>
         <div className="gallery-featured card">
           <CornerFiligree />
-          <button
-            type="button"
-            className="poster-btn"
-            onClick={() => openAt(0)}
-            aria-label={`Enlarge: ${ITEMS[0].title}`}
-          >
-            <img src={ITEMS[0].src} alt={ITEMS[0].alt} />
-          </button>
-          <div>
+          <div className="poster-stage">
+            <PosterTilt onClick={() => openAt(0)} ariaLabel={`Enlarge: ${ITEMS[0].title}`}>
+              <img src={ITEMS[0].src} alt={ITEMS[0].alt} />
+            </PosterTilt>
+          </div>
+          <div className="gallery-featured-copy">
             <span className="badge status-main" style={{ marginBottom: '0.9rem' }}>Official Poster · {EVENT.dateLabel}</span>
             <h2>{EVENT.officialName} — {EVENT.type}</h2>
             <p className="tagline" style={{ fontSize: '1.5rem', marginBottom: '0.85rem' }}>{EVENT.tagline}</p>
             <p className="meta">
-              Remastered with high-resolution official Jeppiaar Engineering College, Jeppiaar Educity, and SAC crests, enhanced temple lighting, and the confirmed event date (<strong>{EVENT.dateLabel}</strong>).
+              Crafted in photorealistic fashion-week quality with your high-resolution official Jeppiaar Engineering College, Jeppiaar Educity, and SAC crests, sunlit Dravidian temple backdrop, and the confirmed event date (<strong>{EVENT.dateLabel}</strong>).
             </p>
-            <div className="actions" style={{ justifyContent: 'flex-start', marginTop: '1.2rem' }}>
+
+            <dl className="poster-specs">
+              <div><dt>Resolution</dt><dd>1664 × 2496 px</dd></div>
+              <div><dt>Aspect Ratio</dt><dd>2 : 3 Vertical</dd></div>
+              <div><dt>Edition</dt><dd>Print &amp; Social HD</dd></div>
+            </dl>
+
+            <div className="actions poster-actions">
               <button type="button" className="btn small" onClick={() => openAt(0)}>Open Cinema View</button>
               <a className="btn small ghost" href={posterHD} download="UTSAV-2027-Official-Poster.jpg">
                 Download HD Poster
               </a>
+              <button type="button" className="btn small ghost" onClick={sharePoster}>Share Link</button>
+              <button type="button" className="btn small ghost" onClick={copyInvite}>Copy Invite Text</button>
             </div>
           </div>
         </div>
@@ -113,7 +151,10 @@ export default function Gallery() {
               style={{ width: '100%' }}
             >
               <img src={it.src} alt={it.alt} loading="lazy" style={it.pos ? { objectPosition: it.pos } : undefined} />
-              <div className="gallery-caption">{it.title}</div>
+              <div className="gallery-caption">
+                <span>{it.title}</span>
+                <span className="gallery-open-hint">View →</span>
+              </div>
             </button>
           </Reveal>
         ))}
@@ -173,6 +214,8 @@ export default function Gallery() {
           </div>
         </div>
       </dialog>
+
+      <Toast message={toast} onDone={() => setToast('')} />
     </Section>
   )
 }

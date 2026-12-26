@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Countdown from '../components/Countdown.jsx'
 import Section from '../components/Section.jsx'
@@ -28,7 +29,17 @@ const MARQUEE_ITEMS = [
   'Jeppiaar Engineering College',
 ]
 
+const QUICK_MODES = [
+  ['all', 'All (6)'],
+  ['individual', 'Solo / Individual'],
+  ['pair', 'Couple / Pair'],
+  ['both', 'Team Friendly'],
+]
+
 export default function Home() {
+  const [quickMode, setQuickMode] = useState('all')
+  const visibleCategories = quickMode === 'all' ? CATEGORIES : CATEGORIES.filter((c) => c.mode === quickMode)
+
   return (
     <>
       <div className="hero">
@@ -107,8 +118,21 @@ export default function Home() {
         intro="Six official categories celebrating traditional attire, creative ethnic fashion, pair coordination, and regional culture."
       >
         <Draft />
-        <div className="grid">
-          {CATEGORIES.map((c, idx) => (
+        <div className="filter-bar no-print" role="group" aria-label="Find your category">
+          {QUICK_MODES.map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={quickMode === key}
+              className={`pill-btn${quickMode === key ? ' active' : ''}`}
+              onClick={() => setQuickMode(key)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className={`grid${visibleCategories.length === 1 ? ' single-result' : ''}`}>
+          {visibleCategories.map((c, idx) => (
             <Reveal key={c.id} delay={(idx % 3) * 80}>
               <SpotlightCard className="card interactive category-card">
                 <span className="cat-watermark" aria-hidden="true">{c.number}</span>

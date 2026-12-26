@@ -3,6 +3,7 @@ import { Routes, Route, useLocation } from 'react-router-dom'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
 import Petals from './components/Petals.jsx'
+import StickyCTA from './components/StickyCTA.jsx'
 import { ScrollProgress } from './components/Ornament.jsx'
 import Home from './pages/Home.jsx'
 import Categories from './pages/Categories.jsx'
@@ -50,12 +51,15 @@ export default function App() {
       <Petals />
       <Header />
       <main id="main" tabIndex={-1}>
-        <Routes>
-          {PAGES.map(([path, Page]) => <Route key={path} path={path} element={<Page />} />)}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <div key={pathname} className="page-transition">
+          <Routes>
+            {PAGES.map(([path, Page]) => <Route key={path} path={path} element={<Page />} />)}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </div>
       </main>
       <Footer />
+      <StickyCTA />
       {showTop && (
         <button
           type="button"
