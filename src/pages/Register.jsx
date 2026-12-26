@@ -106,12 +106,13 @@ export default function Register() {
   const isIndividualOnly = category?.mode === 'individual'
   const showMembers = Boolean(category && (isPair || (category.mode === 'both' && entryType === 'team')))
 
-  // Team-aware live 3-step completion tracking
+  // Team-aware live 4-step completion tracking
   const step1Done = Boolean(form.name.trim() && form.registerNo.trim() && form.department && form.year && form.phone.trim() && form.email.trim())
   const filledMembers = form.members.filter((m) => m.trim().length >= 2)
   const membersSatisfied = !showMembers || (isPair ? filledMembers.length === 1 : filledMembers.length >= 1)
   const step2Done = Boolean(category && membersSatisfied)
-  const step3Done = Boolean(form.consent)
+  const step3Done = Boolean(form.transactionId.trim())
+  const step4Done = Boolean(form.consent)
   const totalSlots = showMembers ? 9 : 8
   const filledSlots =
     [form.name, form.registerNo, form.department, form.year, form.phone, form.email, form.category].filter((v) => String(v || '').trim()).length +
@@ -123,6 +124,11 @@ export default function Register() {
     setForm((f) => ({ ...f, [key]: value }))
     setErrors((e) => ({ ...e, [key]: undefined }))
     if (confirmClear) setConfirmClear(false)
+  }
+
+  const validateField = (key) => {
+    const found = validate({ ...form, entryType })
+    setErrors((e) => ({ ...e, [key]: found[key] }))
   }
 
   const onCategoryChange = (value) => {
@@ -161,6 +167,7 @@ export default function Register() {
     name: key,
     value: form[key],
     onChange: (e) => set(key, e.target.value),
+    onBlur: () => { if (String(form[key] || '').trim()) validateField(key) },
     'aria-invalid': Boolean(errors[key]),
     'aria-describedby': errors[key] ? `${key}-error` : undefined,
   })
@@ -291,18 +298,22 @@ export default function Register() {
         <p className="note">Preview mode: entries are not sent to the organisers yet.</p>
       )}
 
-      <div className="step-rail no-print" aria-label="Registration progress">
+      <div className="step-rail step-rail-4 no-print" aria-label="Registration progress">
         <div className={`step-pill${step1Done ? ' done' : ' active'}`}>
           <span>{step1Done ? '✓' : '1'}</span>
-          <strong>Student Details</strong>
+          <strong>Student</strong>
         </div>
         <div className={`step-pill${step2Done ? ' done' : step1Done ? ' active' : ''}`}>
           <span>{step2Done ? '✓' : '2'}</span>
-          <strong>Competition Entry</strong>
+          <strong>Category</strong>
         </div>
         <div className={`step-pill${step3Done ? ' done' : step2Done ? ' active' : ''}`}>
           <span>{step3Done ? '✓' : '3'}</span>
-          <strong>Notes &amp; Confirm</strong>
+          <strong>Payment</strong>
+        </div>
+        <div className={`step-pill${step4Done ? ' done' : (step2Done ? ' active' : '')}`}>
+          <span>{step4Done ? '✓' : '4'}</span>
+          <strong>Confirm</strong>
         </div>
       </div>
 
@@ -370,12 +381,26 @@ export default function Register() {
                 aria-invalid={Boolean(errors.category)}
                 aria-describedby={errors.category ? 'category-error' : undefined}
               >
-                <option value="">Select one of the six categories</option>
+                <option value="">Select a category</option>
                 {CATEGORIES.map((c) => (
                   <option key={c.id} value={c.id}>{c.number}. {c.title}</option>
                 ))}
               </select>
             </Field>
+            <div className="quick-cats no-print" role="group" aria-label="Quick pick competition category">
+              {CATEGORIES.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  aria-pressed={form.category === c.id}
+                  className={`quick-cat-pill${form.category === c.id ? ' active' : ''}`}
+                  onClick={() => onCategoryChange(c.id)}
+                >
+                  <CategoryIcon id={c.id} size={16} />
+                  <span>{c.title}</span>
+                </button>
+              ))}
+            </div>
             {category && (
               <div className="category-hint">
                 <strong>{category.title}</strong> ({categoryModeLabel(category)}) — {category.text}
