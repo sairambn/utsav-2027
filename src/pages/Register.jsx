@@ -12,16 +12,16 @@ export default function Register() {
       />
       <section className="section narrow" aria-label="Official registration">
         <div className="handoff-card">
-          <span className="eyebrow-pill">{EVENT.dateLabel} · {EVENT.host}</span>
+          <span className="eyebrow-pill">{EVENT.dateLabel} · {EVENT.timeLabel} · {EVENT.host}</span>
           <h2>Complete registration &amp; payment on Google Form</h2>
           <p>
             Only currently degree-pursuing students are eligible. Indian traditional
             attire is mandatory. Payment is accepted only via bank transfer inside the official form.
           </p>
           <div className="fee-tiers">
-            <div><span>Solo</span><strong>₹{FEES.solo}</strong></div>
-            <div><span>Couple (2)</span><strong>₹{FEES.couple}</strong></div>
-            <div><span>Group ({FEES.groupMin}–{FEES.groupMax})</span><strong>₹{FEES.groupPerHead}/head</strong></div>
+            <div><span>Solo · 5 mins</span><strong>₹{FEES.solo}</strong></div>
+            <div><span>Couple (2) · 7 mins</span><strong>₹{FEES.couple}</strong></div>
+            <div><span>Group ({FEES.groupMin}–{FEES.groupMax}) · 9 mins</span><strong>₹{FEES.groupPerHead}/head</strong></div>
           </div>
           <ul className="checklist">
             <li>Sign in with a Google account (required for file uploads).</li>

@@ -240,7 +240,7 @@ h1.title { font-size: clamp(2.25rem, 5.2vw, 3.6rem); }
 .cat-body p { margin: 0; color: var(--ink); }
 .cat-facts { grid-column: 1; margin: 0; }
 .cat-facts div { display: flex; gap: 0.65rem; padding: 0.12rem 0; font-size: 0.96rem; }
-.cat-facts dt { color: var(--muted); min-width: 3rem; }
+.cat-facts dt { color: var(--muted); min-width: 4.5rem; }
 .cat-facts dd { margin: 0; font-weight: 600; }
 .cat-footer { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
 .cat-footer .btn {

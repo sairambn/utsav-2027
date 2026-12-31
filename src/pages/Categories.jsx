@@ -16,7 +16,7 @@ export default function Categories() {
     <>
       <PageBanner
         title="Registration fees & rules"
-        intro={`${EVENT.dateLabel} · ${EVENT.college}.`}
+        intro={`${EVENT.dateLabel} · ${EVENT.timeLabel} · ${EVENT.college}.`}
       />
       <section className="section" aria-label="Registration fees">
         <div className="cat-grid">

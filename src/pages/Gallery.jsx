@@ -26,7 +26,7 @@ export default function Gallery() {
     <>
       <PageBanner
         title="Official Poster"
-        intro={`${EVENT.dateLabel} · ${EVENT.college}`}
+        intro={`${EVENT.dateLabel} · ${EVENT.timeLabel} · ${EVENT.college}`}
       />
       <section className="section poster-stage" aria-label="Official poster">
         <div className="gallery-featured poster-showcase">
@@ -39,11 +39,11 @@ export default function Gallery() {
             <img src={ITEMS[0].src} alt={ITEMS[0].alt} width="960" height="1732" />
           </button>
           <div className="poster-copy">
-            <span className="eyebrow-pill">{EVENT.officialName} · {EVENT.dateLabel}</span>
+            <span className="eyebrow-pill">{EVENT.officialName} · {EVENT.dateLabel} · {EVENT.timeLabel}</span>
             <h2>{EVENT.officialName} {EVENT.type}</h2>
             <p>
-              {EVENT.feeLabel}. Only currently degree-pursuing students are eligible.
-              Indian traditional attire is mandatory.
+              {EVENT.feeLabel}. Duration: Solo – 5 mins · Couple – 7 mins · Group – 9 mins.
+              Only currently degree-pursuing students are eligible. Indian traditional attire is mandatory.
             </p>
             <p className="form-only-note">
               Registration and payment details are submitted <strong>only through the official Google Form</strong>.

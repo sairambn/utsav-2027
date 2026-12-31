@@ -15,9 +15,9 @@ export const EVENT = {
   ctaHeadline: 'Don’t Just Be a Spectator — Be the Star of UTSAV!',
   host: 'Student Affairs Council',
   college: 'Jeppiaar Engineering College (Autonomous)',
-  date: '2027-01-29T00:00:00+05:30',
+  date: '2027-01-29T12:45:00+05:30',
   dateLabel: '29 January 2027',
-  timeLabel: 'To be announced',
+  timeLabel: '12:45 PM – 3:45 PM',
   venue: null,
   registrationOpen: true,
   feeLabel: 'Solo – Rs.350 · Couple – Rs.700 · Group (7–9 members) – Rs.200 per head',
@@ -46,6 +46,7 @@ export const CATEGORIES = [
     mode: 'individual',
     min: 1,
     max: 1,
+    duration: '5 mins',
     feeText: 'Solo – Rs.350',
   },
   {
@@ -56,6 +57,7 @@ export const CATEGORIES = [
     mode: 'pair',
     min: 2,
     max: 2,
+    duration: '7 mins',
     feeText: 'Couple – Rs.700',
   },
   {
@@ -66,6 +68,7 @@ export const CATEGORIES = [
     mode: 'team',
     min: 7,
     max: 9,
+    duration: '9 mins',
     feeText: 'Rs.200 per head',
   },
 ]
@@ -113,6 +116,7 @@ export const WHY_PARTICIPATE = [
 
 export const RULES = [
   'Registration must be completed within the deadline announced by the organisers.',
+  'Time limits: Solo – 5 mins, Couple – 7 mins, Group – 9 mins.',
   'Participants must report to the venue at the time communicated by the organisers.',
   'Traditional and culturally appropriate costumes are encouraged.',
   'Vulgarity or inappropriate performances, costumes or content are strictly prohibited.',
@@ -154,7 +158,7 @@ export const SCHEDULE = [
     step: '04',
     status: 'Main Event',
     title: 'UTSAV 2027 Grand Showcase',
-    date: '29 January 2027',
+    date: '29 January 2027 · 12:45 PM – 3:45 PM',
     text: 'A grand celebration of culture, tradition and talent — exciting prizes and recognition await.',
   },
 ]
@@ -173,8 +177,12 @@ export const FAQS = [
     a: 'Solo – Rs.350, Couple – Rs.700, Group (7–9 members) – Rs.200 per head. Payment is accepted only through bank transfer inside the official Google Form.',
   },
   {
+    q: 'What is the time limit for each category?',
+    a: 'Solo Ramp Walk – 5 mins, Couple Ramp Walk – 7 mins, Group Ramp Walk (7–9 members) – 9 mins.',
+  },
+  {
     q: 'When and where is UTSAV 2027?',
-    a: 'UTSAV 2027 is scheduled for 29 January 2027 at Jeppiaar Engineering College (Autonomous), Chennai. Exact venue and reporting time will be communicated to registered participants.',
+    a: 'UTSAV 2027 is scheduled for 29 January 2027, from 12:45 PM to 3:45 PM, at Jeppiaar Engineering College (Autonomous), Chennai. Exact venue and reporting time will be communicated to registered participants.',
   },
   {
     q: 'Are rehearsals mandatory?',

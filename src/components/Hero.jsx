@@ -293,7 +293,7 @@ export default function Hero() {
           </h1>
           <p className="tagline">{EVENT.tagline}</p>
           <p className="walk-when">
-            <strong>{EVENT.dateLabel}</strong> <span>at {EVENT.college}</span>
+            <strong>{EVENT.dateLabel} · {EVENT.timeLabel}</strong> <span>at {EVENT.college}</span>
           </p>
           <div className="actions center">
             <RegisterLink className="btn">Register on Google Form</RegisterLink>
@@ -311,7 +311,7 @@ export default function Hero() {
             <div className="gate-info">
               <h2>{current.title}</h2>
               <p className="gate-text">{current.text}</p>
-              <p className="gate-facts">{ENTRY_LABEL[current.mode]} · {categoryFeeSummary(current)}</p>
+              <p className="gate-facts">{ENTRY_LABEL[current.mode]} · {current.duration} · {categoryFeeSummary(current)}</p>
             </div>
             <RegisterLink className="btn" aria-label={`Register for ${current.title} on Google Form`}>
               Register

@@ -1,18 +1,16 @@
 import { Link } from 'react-router-dom'
 import { REGISTER_URL, EVENT } from '../data/event.js'
 
-const ymd = (date) => date.toISOString().slice(0, 10).replaceAll('-', '')
-
 function calendarFile() {
-  const day = EVENT.date.slice(0, 10)
-  const start = day.replaceAll('-', '')
-  const end = ymd(new Date(Date.parse(`${day}T00:00:00Z`) + 86400000))
+  // 29 January 2027, 12:45 PM – 3:45 PM IST (07:15 UTC – 10:15 UTC)
+  const dtStart = '20270129T071500Z'
+  const dtEnd = '20270129T101500Z'
   const lines = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SAC//UTSAV//EN', 'BEGIN:VEVENT',
-    `UID:utsav-${start}@jeppiaar`, `DTSTAMP:${start}T000000Z`,
-    `DTSTART;VALUE=DATE:${start}`, `DTEND;VALUE=DATE:${end}`,
+    'UID:utsav-20270129@jeppiaar', `DTSTAMP:${dtStart}`,
+    `DTSTART:${dtStart}`, `DTEND:${dtEnd}`,
     `SUMMARY:${EVENT.officialName} — ${EVENT.type}`,
-    `DESCRIPTION:${EVENT.tagline} ${EVENT.feeLabel}. Register: ${REGISTER_URL}`,
+    `DESCRIPTION:${EVENT.tagline} ${EVENT.feeLabel}. Duration: Solo 5 mins · Couple 7 mins · Group 9 mins. Register: ${REGISTER_URL}`,
     `LOCATION:${EVENT.college.replaceAll(',', '\\,')}`,
     'END:VEVENT', 'END:VCALENDAR',
   ]
@@ -25,7 +23,7 @@ export default function QuickActions() {
     <div className="quick-band">
       <div className="quick">
         <p>
-          <strong>{EVENT.dateLabel}</strong>
+          <strong>{EVENT.dateLabel} · {EVENT.timeLabel}</strong>
           <span>{EVENT.college} · {EVENT.feeLabel}</span>
         </p>
         <div>

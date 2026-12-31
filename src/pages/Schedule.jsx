@@ -20,7 +20,7 @@ export default function Schedule() {
     <>
       <PageBanner
         title="Schedule"
-        intro={`${EVENT.dateLabel} — ${EVENT.subtitle}`}
+        intro={`${EVENT.dateLabel} · ${EVENT.timeLabel} — ${EVENT.subtitle}`}
       />
       <section className="section narrow" aria-label="Event timeline">
         <ol className="timeline" ref={lineRef}>

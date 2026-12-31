@@ -27,6 +27,7 @@ const CategoryCard = memo(function CategoryCard({ category, headingLevel = 3 }) 
         <p>{category.text}</p>
         <dl className="cat-facts">
           <div><dt>Entry</dt><dd>{ENTRY_LABEL[category.mode]}</dd></div>
+          {category.duration && <div><dt>Duration</dt><dd>{category.duration}</dd></div>}
           <div><dt>Fee</dt><dd>{categoryFeeSummary(category)}</dd></div>
         </dl>
         <div className="cat-footer no-print">
